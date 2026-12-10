@@ -1,0 +1,171 @@
+import SwiftUI
+import AppKit
+
+struct Service: Identifiable, Hashable {
+    enum Category: String { case ai, search, pay, finance, cloud, db, dev, monitor, mail, tools, health, accounting }
+
+    let id: String
+    let name: String
+    let icon: String?      // Simple Icons slug (bundled SVG)
+    let color: UInt32?     // brand color
+    let domain: String
+    let docs: String
+    let keys: String
+    let prefixes: [String]
+    let env: [String]
+    let category: Category
+
+    var docsURL: URL? { URL(string: docs) }
+    var keysURL: URL? { keys == docs ? nil : URL(string: keys) }
+
+    var tint: Color {
+        if let color {
+            return Color(red: Double((color >> 16) & 0xFF) / 255, green: Double((color >> 8) & 0xFF) / 255,
+                         blue: Double(color & 0xFF) / 255)
+        }
+        return category.fallbackTint
+    }
+
+    /// Very light brand colors (e.g. white logos) get a dark glyph.
+    var isLightColor: Bool {
+        guard let c = color else { return false }
+        let r = Double((c >> 16) & 0xFF), g = Double((c >> 8) & 0xFF), b = Double(c & 0xFF)
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.78
+    }
+}
+
+extension Service.Category {
+    var fallbackTint: Color {
+        switch self {
+        case .ai: Color(red: 0.45, green: 0.35, blue: 0.95)
+        case .search: Color(red: 0.95, green: 0.45, blue: 0.15)
+        case .pay: Color(red: 0.20, green: 0.55, blue: 0.95)
+        case .finance: Color(red: 0.10, green: 0.65, blue: 0.40)
+        case .cloud: Color(red: 0.10, green: 0.62, blue: 0.70)
+        case .db: Color(red: 0.25, green: 0.60, blue: 0.35)
+        case .dev: Color(red: 0.30, green: 0.32, blue: 0.40)
+        case .monitor: Color(red: 0.85, green: 0.30, blue: 0.35)
+        case .mail: Color(red: 0.90, green: 0.35, blue: 0.55)
+        case .tools: Color(red: 0.55, green: 0.40, blue: 0.85)
+        case .health: Color(red: 0.20, green: 0.65, blue: 0.45)
+        case .accounting: Color(red: 0.20, green: 0.45, blue: 0.70)
+        }
+    }
+}
+
+enum ServiceCatalog {
+    static let byID: [String: Service] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+    static func service(_ id: String?) -> Service? { id.flatMap { byID[$0] } }
+
+    // MARK: Detection
+
+    /// Prefixes that are too generic to identify a service on their own (e.g. "PK", "sk").
+    private static func isWeak(_ prefix: String) -> Bool {
+        prefix.hasPrefix("~") || (prefix.count < 4 && prefix.allSatisfy { $0.isLetter || $0.isNumber })
+    }
+
+    private static let prefixTable: [(prefix: String, service: Service)] = all
+        .flatMap { s in s.prefixes.filter { !isWeak($0) }.map { ($0, s) } }
+        .sorted { $0.0.count > $1.0.count }
+
+    private static let weakTable: [(prefix: String, service: Service)] = all
+        .flatMap { s in s.prefixes.filter { $0.hasPrefix("~") }.map { (String($0.dropFirst()), s) } }
+        .sorted { $0.0.count > $1.0.count }
+
+    static func detect(secret raw: String) -> Service? {
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard key.count >= 8 else { return nil }
+        if let hit = prefixTable.first(where: { key.hasPrefix($0.prefix) }) { return hit.service }
+        return weakTable.first(where: { key.hasPrefix($0.prefix) })?.service
+    }
+
+    static func detect(envName raw: String) -> Service? {
+        let name = raw.uppercased()
+        if let exact = all.first(where: { $0.env.contains(name) }) { return exact }
+        // e.g. MY_OPENAI_KEY → OpenAI
+        let token = name.replacingOccurrences(of: "_", with: "")
+        return all.first { s in
+            let n = s.id.uppercased().replacingOccurrences(of: "-", with: "")
+            return n.count >= 4 && token.contains(n)
+        }
+    }
+
+    /// "Live"/"Test" hint from the key format.
+    static func environment(of raw: String) -> String? {
+        let k = raw.lowercased()
+        if k.contains("_test_") || k.hasPrefix("test_") || k.contains("sandbox") || k.contains("_sdbx_") { return t("Test") }
+        if k.contains("_live_") || k.hasPrefix("live_") { return t("Live") }
+        if raw.hasPrefix("PK") && raw.count == 20 { return t("Paper") }  // Alpaca paper trading
+        return nil
+    }
+
+    // MARK: Search
+
+    static func search(_ raw: String, limit: Int = 6) -> [Service] {
+        let q = raw.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return [] }
+        func rank(_ s: Service) -> Int? {
+            let name = s.name.lowercased()
+            if name == q || s.id == q { return 0 }
+            if name.hasPrefix(q) || s.id.hasPrefix(q) { return 1 }
+            if name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains(where: { $0.hasPrefix(q) }) { return 2 }
+            if name.contains(q) || s.domain.hasPrefix(q) { return 3 }
+            return nil
+        }
+        return all.compactMap { s in rank(s).map { (s, $0) } }
+            .sorted { ($0.1, $0.0.name.count) < ($1.1, $1.0.name.count) }
+            .prefix(limit).map(\.0)
+    }
+
+    // MARK: Logos
+
+    private static var cache: [String: NSImage] = [:]
+
+    static func logo(for service: Service) -> NSImage? {
+        guard let slug = service.icon else { return nil }
+        if let img = cache[slug] { return img }
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("ServiceIcons/\(slug).svg"),
+              let img = NSImage(contentsOf: url) else { return nil }
+        img.isTemplate = true
+        cache[slug] = img
+        return img
+    }
+}
+
+/// Parses things like `ssh deploy@host -p 2222`, `root@1.2.3.4`, `user@host:2222`.
+struct ServerAddress {
+    var user: String?
+    var host: String
+    var port: String?
+
+    init?(_ raw: String) {
+        var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hadSSH = s.hasPrefix("ssh ")
+        if hadSSH { s = String(s.dropFirst(4)).trimmingCharacters(in: .whitespaces) }
+        var port: String?
+        if let r = s.range(of: #"\s+-p\s*(\d{1,5})"#, options: .regularExpression) {
+            port = s[r].components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+            s.removeSubrange(r)
+        }
+        s = s.trimmingCharacters(in: .whitespaces)
+        guard !s.contains(" ") else { return nil }
+        var user: String?
+        if let at = s.firstIndex(of: "@") {
+            user = String(s[..<at])
+            s = String(s[s.index(after: at)...])
+        }
+        if port == nil, let colon = s.lastIndex(of: ":"), s.filter({ $0 == ":" }).count == 1,
+           let p = Int(s[s.index(after: colon)...]), p > 0, p < 65536 {
+            port = String(p)
+            s = String(s[..<colon])
+        }
+        let isIP = s.range(of: #"^\d{1,3}(\.\d{1,3}){3}$"#, options: .regularExpression) != nil
+        let isHost = s.range(of: #"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$"#, options: .regularExpression) != nil
+        // A bare word is far more likely a key than a server → require ssh, user@ or an IP.
+        guard (isIP || isHost), hadSSH || user != nil || isIP else { return nil }
+        self.user = user
+        self.host = s
+        self.port = port
+    }
+}
