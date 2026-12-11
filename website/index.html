@@ -87,7 +87,12 @@
   .panel img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 24px 50px -20px rgb(0 0 0 / .7); }
   .panel.menu img { max-height: 520px; width: auto; }
   .cap { margin-top: 12px; font: 12.5px var(--mono); color: var(--muted); }
-  #demo .cap { text-align: center; margin-top: 18px; }
+  #demo .cap { text-align: center; margin-top: 14px; }
+  .vctl { max-width: 1000px; margin: 22px auto 0; display: flex; align-items: center; gap: 14px; }
+  .vplay { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--fg); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .vplay svg { width: 16px; height: 16px; fill: currentColor; }
+  .vseek { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+  .vtime { flex: none; font: 12.5px var(--mono); color: var(--muted); min-width: 84px; text-align: right; }
 
   /* security */
   .sec { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 44px; }
@@ -182,9 +187,14 @@
     <span lang="de">Kopieren, einfügen,<span class="soft">in einer Sekunde wiederfinden.</span></span>
   </h2>
   <div class="shot">
-    <video autoplay muted loop playsinline preload="metadata" poster="img/keybearer-demo-poster.webp?v=2" width="1920" height="1142" aria-label="Keybearer demo: copy a key, paste it into Keybearer, then copy it again from the menu bar">
-      <source src="img/keybearer-demo.mp4?v=2" type="video/mp4">
+    <video id="demoVid" autoplay muted loop playsinline preload="auto" poster="img/keybearer-demo-poster.webp?v=3" width="1920" height="1142" aria-label="Keybearer demo: copy a key, paste it into Keybearer, then copy it again from the menu bar">
+      <source src="img/keybearer-demo.mp4?v=3" type="video/mp4">
     </video>
+  </div>
+  <div class="vctl">
+    <button class="vplay" id="vPlay" type="button" aria-label="Play / Pause"></button>
+    <input class="vseek" id="vSeek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+    <span class="vtime" id="vTime">0:00 / 0:16</span>
   </div>
   <p class="cap"><span lang="en">Copy a key → Keybearer recognizes the service → find it again from the menu bar in a second.</span><span lang="de">Key kopieren → Keybearer erkennt den Dienst → in einer Sekunde wieder aus der Menüleiste holen.</span></p>
 </section>
@@ -302,6 +312,20 @@
       document.documentElement.dataset.lang = l; document.documentElement.lang = l;
     });
   });
+  (function () {
+    var v = document.getElementById('demoVid'), b = document.getElementById('vPlay'), r = document.getElementById('vSeek'), t = document.getElementById('vTime');
+    if (!v) return;
+    var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+    function f(x) { x = Math.floor(x || 0); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
+    function ui() { b.innerHTML = v.paused ? PLAY : PAUSE; }
+    v.addEventListener('play', ui); v.addEventListener('pause', ui);
+    v.addEventListener('timeupdate', function () { if (v.duration) { r.value = v.currentTime / v.duration * 1000; t.textContent = f(v.currentTime) + ' / ' + f(v.duration); } });
+    v.addEventListener('loadedmetadata', function () { t.textContent = '0:00 / ' + f(v.duration); });
+    b.addEventListener('click', function () { v.paused ? v.play() : v.pause(); });
+    v.addEventListener('click', function () { v.paused ? v.play() : v.pause(); });
+    r.addEventListener('input', function () { if (v.duration) v.currentTime = r.value / 1000 * v.duration; });
+    ui(); var p = v.play(); if (p && p.catch) p.catch(ui);
+  })();
 </script>
 </body>
 </html>
