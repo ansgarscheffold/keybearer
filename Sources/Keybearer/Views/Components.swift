@@ -2,8 +2,12 @@ import SwiftUI
 import AppKit
 
 extension Color {
-    static let brand = Color(red: 0.38, green: 0.36, blue: 0.96)
-    static let brandDeep = Color(red: 0.16, green: 0.13, blue: 0.42)
+    /// Steel blue, taken from the key in the app icon.
+    static let brand = Color(red: 0.30, green: 0.37, blue: 0.52)
+    /// Ink, the dark body of the key.
+    static let brandDeep = Color(red: 0.12, green: 0.15, blue: 0.20)
+    /// Warm cream, the icon tile; used for soft glows.
+    static let glow = Color(red: 0.96, green: 0.88, blue: 0.70)
 }
 
 struct AppLogo: View {
@@ -13,7 +17,7 @@ struct AppLogo: View {
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)
-            .shadow(color: .brand.opacity(0.35), radius: size * 0.18, y: size * 0.06)
+            .shadow(color: .glow.opacity(0.28), radius: size * 0.18, y: size * 0.06)
     }
 }
 
@@ -22,8 +26,8 @@ struct BrandBackground: View {
     var body: some View {
         ZStack {
             Color(nsColor: .windowBackgroundColor)
-            RadialGradient(colors: [.brand.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 520)
-            RadialGradient(colors: [Color.teal.opacity(0.10), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [.glow.opacity(0.12), .clear], center: .top, startRadius: 0, endRadius: 520)
+            RadialGradient(colors: [Color.brand.opacity(0.14), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 420)
         }
         .ignoresSafeArea()
     }

@@ -18,7 +18,7 @@
 <style>
   :root {
     --bg: #fafaf9; --fg: #0c0c0d; --muted: #6b6b70; --faint: #a1a1a6; --line: #e7e7e4; --card: #fff;
-    --accent: #4f46e5; --teal: #14b8a6;
+    --accent: #4d5e85; --teal: #14b8a6;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
   }
@@ -57,7 +57,7 @@
   .cta { display: flex; align-items: center; gap: 22px; margin: 34px 0 22px; flex-wrap: wrap; }
   .meta { font: 12.5px var(--mono); color: var(--faint); letter-spacing: .01em; }
   .shot { margin: 56px auto 0; position: relative; max-width: 1000px; }
-  .shot::before { content: ""; position: absolute; inset: 10% 8% -4%; background: radial-gradient(60% 60% at 50% 40%, rgb(79 70 229 / .28), transparent 70%); filter: blur(40px); z-index: -1; }
+  .shot::before { content: ""; position: absolute; inset: 10% 8% -4%; background: radial-gradient(60% 60% at 50% 40%, rgb(214 170 100 / .30), transparent 70%); filter: blur(40px); z-index: -1; }
   .shot img { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .08); }
 
   /* stats */
@@ -105,7 +105,7 @@
 
   /* final */
   .final { margin: 120px 0 0; background: var(--fg); color: #fff; border-radius: 22px; padding: 64px 48px; display: flex; align-items: center; gap: 40px; justify-content: space-between; flex-wrap: wrap; position: relative; overflow: hidden; }
-  .final::after { content: ""; position: absolute; right: -80px; top: -120px; width: 380px; height: 380px; background: radial-gradient(circle, rgb(79 70 229 / .55), transparent 65%); }
+  .final::after { content: ""; position: absolute; right: -80px; top: -120px; width: 380px; height: 380px; background: radial-gradient(circle, rgb(214 170 100 / .40), transparent 65%); }
   .final h2 { margin: 0; color: #fff; position: relative; z-index: 1; }
   .final h2 .soft { color: #77777f; }
   .final .acts { display: flex; gap: 14px; flex-wrap: wrap; position: relative; z-index: 1; }

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#F1E8D7"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#252E3B"/><stop offset="1" stop-color="#171D26"/>
+    </linearGradient>
+    <filter id="tileShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".30"/>
+    </filter>
+    <filter id="keyShadow" x="-40%" y="-20%" width="180%" height="150%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#2A2115" flood-opacity=".22"/>
+    </filter>
+    <!-- fine light edge: thin highlight along the top-left edges only -->
+    <filter id="edge" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="3" dy="3" result="sh"/>
+      <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip"/>
+      <feFlood flood-color="#C9D4EA" flood-opacity=".42"/><feComposite in2="strip" operator="in" result="hi"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hi"/></feMerge>
+    </filter>
+    <filter id="edgeSmall" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dx="2" dy="2" result="sh"/>
+      <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip"/>
+      <feFlood flood-color="#C9D4EA" flood-opacity=".38"/><feComposite in2="strip" operator="in" result="hi"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="hi"/></feMerge>
+    </filter>
+    <clipPath id="keyClip"><path id="keyShape" d="
+      M 504 200 C 588 200 650 260 650 340 C 650 400 614 450 562 470 L 562 612 L 604 612
+      C 614 612 622 620 622 630 L 622 648 C 622 658 614 666 604 666 L 584 666 L 584 702 L 604 702
+      C 614 702 622 710 622 720 L 622 738 C 622 748 614 756 604 756 L 562 756 L 562 778 L 512 818
+      C 507 822 501 822 496 818 L 446 778 L 446 470 C 394 450 358 400 358 340 C 358 260 420 200 504 200 Z"/></clipPath>
+  </defs>
+
+  <!-- native macOS tile: 824 pt on the 1024 grid -->
+  <g transform="translate(512 512) scale(0.9196) translate(-512 -512)">
+    <g filter="url(#tileShadow)">
+      <rect x="64" y="64" width="896" height="896" rx="150" fill="url(#bgGrad)"/>
+    </g>
+    <rect x="65" y="65" width="894" height="894" rx="149" fill="none" stroke="#E4D9C5" stroke-width="2"/>
+
+    <!-- key: black ink -->
+    <g filter="url(#keyShadow)">
+      <path fill="url(#ink)" filter="url(#edge)" d="
+        M 504 200 C 588 200 650 260 650 340 C 650 400 614 450 562 470 L 562 612 L 604 612
+        C 614 612 622 620 622 630 L 622 648 C 622 658 614 666 604 666 L 584 666 L 584 702 L 604 702
+        C 614 702 622 710 622 720 L 622 738 C 622 748 614 756 604 756 L 562 756 L 562 778 L 512 818
+        C 507 822 501 822 496 818 L 446 778 L 446 470 C 394 450 358 400 358 340 C 358 260 420 200 504 200 Z"/>
+    </g>
+    <circle cx="504" cy="340" r="98" fill="#141A22"/>
+    <circle cx="504" cy="340" r="84" fill="#2A3442" filter="url(#edgeSmall)"/>
+
+    <!-- slot, running down to the tip -->
+    <g clip-path="url(#keyClip)">
+      <path d="M 492 496 A 12 12 0 0 1 516 496 V 840 H 492 Z" fill="#12171E"/>
+    </g>
+  </g>
+</svg>
