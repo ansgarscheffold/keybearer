@@ -62,7 +62,7 @@ struct EntryField: Codable, Identifiable, Hashable {
     }
 }
 
-struct Entry: Identifiable, Hashable {
+struct Entry: Identifiable, Hashable, Codable {
     var id = UUID()
     var kind: EntryKind
     var title: String = ""

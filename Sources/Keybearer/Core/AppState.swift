@@ -16,7 +16,7 @@ final class AppState {
     var toast: String?
     var pendingDelete: Entry?
     var quickAdd: QuickAddRequest?
-    var favicons: [String: NSImage] = [:]
+    var favicons: [String: NSImage] = ServiceCatalog.bundledFavicons
 
     var fetchFavicons: Bool = UserDefaults.standard.bool(forKey: "fetchFavicons") {
         didSet {
@@ -120,7 +120,7 @@ final class AppState {
         self.key = key
         self.db = db
         entries = sorted(try db.fetchAll())
-        favicons = db.icons().compactMapValues { NSImage(data: $0) }
+        favicons = ServiceCatalog.bundledFavicons.merging(db.icons().compactMapValues { NSImage(data: $0) }) { _, vault in vault }
         lastActivity = Date()
         phase = .unlocked
         refreshFavicons()
@@ -134,7 +134,7 @@ final class AppState {
         key = nil
         header = nil
         entries = []
-        favicons = [:]
+        favicons = ServiceCatalog.bundledFavicons
         quickAdd = nil
         selection = nil
         phase = .locked
@@ -201,6 +201,79 @@ final class AppState {
         }
     }
 
+    // MARK: JSON export / import (plaintext)
+
+    private struct Backup: Codable {
+        var app = "Keybearer"
+        var version = 1
+        var exported: Date
+        var entries: [Entry]
+    }
+
+    private static func jsonEncoder() -> JSONEncoder {
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        e.dateEncodingStrategy = .iso8601
+        return e
+    }
+
+    func exportJSON() {
+        guard isUnlocked else { return }
+        let warn = NSAlert()
+        warn.alertStyle = .critical
+        warn.messageText = t("Unverschlüsselter Export")
+        warn.informativeText = t("Die Datei enthält ALLE Keys und Passwörter im Klartext und ist nicht verschlüsselt. Jeder, der sie findet, kann sie lesen. Speichere sie nur an einem sicheren Ort und lösche sie danach.")
+        warn.addButton(withTitle: t("Im Klartext exportieren"))
+        warn.addButton(withTitle: t("Abbrechen"))
+        guard warn.runModal() == .alertFirstButtonReturn else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "keybearer-export.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let data = try Self.jsonEncoder().encode(Backup(exported: Date(), entries: entries))
+            try data.write(to: url, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            show(t("%d Einträge exportiert", entries.count))
+        } catch {
+            show(error.localizedDescription)
+        }
+    }
+
+    func importJSON() {
+        guard isUnlocked else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.title = t("JSON importieren")
+        guard panel.runModal() == .OK, let url = panel.url, let data = try? Data(contentsOf: url) else { return }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let backup = try? decoder.decode(Backup.self, from: data) else {
+            show(t("Datei ist kein Keybearer-Export.")); return
+        }
+        let known = Set(entries.map(\.id))
+        let new = backup.entries.filter { !known.contains($0.id) }
+        mutate { db in for e in new { try db.upsert(e) } }
+        refreshFavicons()
+        var msg = t("%d Einträge importiert", new.count)
+        let skipped = backup.entries.count - new.count
+        if skipped > 0 { msg += " · " + t("%d bereits vorhanden", skipped) }
+        show(msg)
+    }
+
+    // MARK: Reset
+
+    /// Deletes the encrypted vault file and starts over with onboarding.
+    func resetVault() {
+        lock()
+        try? FileManager.default.removeItem(at: VaultStore.directory)
+        QuickUnlock.disable()
+        quickUnlockEnabled = false
+        entries = []
+        selection = nil
+        phase = .onboarding
+    }
+
     // MARK: Quick add (paste-first)
 
     func startQuickAdd(prefill: String? = nil) {
@@ -239,6 +312,11 @@ final class AppState {
     func delete(_ entry: Entry) {
         mutate { try $0.delete(id: entry.id) }
         if selection == entry.id { selection = nil }
+    }
+
+    func deleteAll() {
+        mutate { try $0.deleteAll() }
+        selection = nil
     }
 
     func toggleFavorite(_ entry: Entry) {

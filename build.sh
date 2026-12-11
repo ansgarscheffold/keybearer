@@ -34,6 +34,8 @@ cp "$BIN" "$APP/Contents/MacOS/Keybearer"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp -R "$ROOT/Resources/ServiceIcons" "$APP/Contents/Resources/ServiceIcons"
+[ -d "$ROOT/Resources/ServiceLogos" ] && cp -R "$ROOT/Resources/ServiceLogos" "$APP/Contents/Resources/ServiceLogos"
+[ -d "$ROOT/Resources/ServiceFavicons" ] && cp -R "$ROOT/Resources/ServiceFavicons" "$APP/Contents/Resources/ServiceFavicons"
 codesign --force --sign - --identifier app.keybearer.Keybearer "$APP" >/dev/null 2>&1
 
 echo "✓ $APP"

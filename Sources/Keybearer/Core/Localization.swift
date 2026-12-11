@@ -110,6 +110,21 @@ final class Loc {
         "Klicken zum Kopieren": "Click to copy", "Notizen": "Notes",
         "Erstellt %@ · Geändert %@": "Created %@ · Modified %@",
         "„%@“ löschen?": "Delete “%@”?",
+        "Daten": "Data", "Alle Keys löschen …": "Delete all keys …", "Alle Keys löschen?": "Delete all keys?",
+        "Alle löschen": "Delete all",
+        "Unverschlüsselter Export": "Unencrypted export",
+        "Die Datei enthält ALLE Keys und Passwörter im Klartext und ist nicht verschlüsselt. Jeder, der sie findet, kann sie lesen. Speichere sie nur an einem sicheren Ort und lösche sie danach.":
+            "The file contains ALL keys and passwords in plain text and is not encrypted. Anyone who finds it can read it. Store it somewhere safe and delete it afterwards.",
+        "Im Klartext exportieren": "Export as plain text", "%d Einträge exportiert": "%d entries exported",
+        "JSON importieren": "Import JSON", "Datei ist kein Keybearer-Export.": "File is not a Keybearer export.",
+        "%d Einträge importiert": "%d entries imported",
+        "Als JSON exportieren (Klartext) …": "Export as JSON (plain text) …", "Aus JSON importieren …": "Import from JSON …",
+        "Tresor löschen und neu aufsetzen …": "Delete vault and set up anew …",
+        "Tresor löschen und neu aufsetzen?": "Delete vault and set up anew?", "Tresor löschen": "Delete vault",
+        "Die Tresor-Datei wird endgültig gelöscht, inklusive Sicherung. Danach legst du ein neues Master-Passwort fest. Exportiere vorher, falls du die Daten behalten willst.":
+            "The vault file will be deleted permanently, including the backup. You will then set a new master password. Export first if you want to keep your data.",
+        "Bist du sicher? Alle Einträge werden endgültig gelöscht und können nicht wiederhergestellt werden.":
+            "Are you sure? All entries will be deleted permanently and cannot be restored.",
         "Bist du sicher? Der Eintrag wird endgültig gelöscht und kann nicht wiederhergestellt werden.":
             "Are you sure? The entry will be deleted permanently and cannot be restored.",
 

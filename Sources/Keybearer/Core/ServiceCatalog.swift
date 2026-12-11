@@ -122,6 +122,24 @@ enum ServiceCatalog {
 
     private static var cache: [String: NSImage] = [:]
 
+    /// Favicons bundled with the app for services without a Simple Icons logo (see Scripts/fetch_favicons.py).
+    static let bundledFavicons: [String: NSImage] = {
+        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("ServiceFavicons"),
+              let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [:] }
+        var out: [String: NSImage] = [:]
+        for url in files where url.pathExtension == "png" {
+            if let img = NSImage(contentsOf: url) { out[url.deletingPathExtension().lastPathComponent] = img }
+        }
+        // Full-colour vector logos (Scripts/fetch_logos.py) take precedence over the raster favicons.
+        if let vdir = Bundle.main.resourceURL?.appendingPathComponent("ServiceLogos"),
+           let vfiles = try? FileManager.default.contentsOfDirectory(at: vdir, includingPropertiesForKeys: nil) {
+            for url in vfiles where url.pathExtension == "svg" {
+                if let img = NSImage(contentsOf: url) { out[url.deletingPathExtension().lastPathComponent] = img }
+            }
+        }
+        return out
+    }()
+
     static func logo(for service: Service) -> NSImage? {
         guard let slug = service.icon else { return nil }
         if let img = cache[slug] { return img }

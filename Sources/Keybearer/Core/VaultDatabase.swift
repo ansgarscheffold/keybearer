@@ -134,6 +134,12 @@ final class VaultDatabase {
         guard sqlite3_step(stmt) == SQLITE_DONE else { throw VaultError.database(lastError) }
     }
 
+    func deleteAll() throws {
+        let stmt = try prepare("DELETE FROM entries")
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_step(stmt) == SQLITE_DONE else { throw VaultError.database(lastError) }
+    }
+
     func delete(id: UUID) throws {
         let stmt = try prepare("DELETE FROM entries WHERE id = ?")
         defer { sqlite3_finalize(stmt) }
