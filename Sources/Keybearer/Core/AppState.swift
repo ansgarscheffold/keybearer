@@ -16,6 +16,7 @@ final class AppState {
     var toast: String?
     var pendingDelete: Entry?
     var quickAdd: QuickAddRequest?
+    var envImportOpen = false
     var favicons: [String: NSImage] = ServiceCatalog.bundledFavicons
 
     var fetchFavicons: Bool = UserDefaults.standard.bool(forKey: "fetchFavicons") {
@@ -56,7 +57,8 @@ final class AppState {
         if VaultStore.isDemo { Task { @MainActor in await self.runDemoScene() } }
     }
 
-    /// Screenshot scenes for the demo vault: KEYBEARER_DEMO_SCENE = onboarding | lock | detail | quickadd | menu.
+    /// Screenshot scenes for the demo vault: KEYBEARER_DEMO_SCENE = onboarding | lock | detail | quickadd | menu | envimport
+    /// (envimport scans KEYBEARER_DEMO_ENV_DIR right away).
     private func runDemoScene() async {
         let env = ProcessInfo.processInfo.environment
         if env["KEYBEARER_APPEARANCE"] == "dark" { NSApp.appearance = NSAppearance(named: .darkAqua) }
@@ -71,6 +73,7 @@ final class AppState {
         switch scene {
         case "quickadd": startQuickAdd(prefill: "sk-ant-api03-Lm4nQ8vX2bK6pR9tW3zY7cH1dF5gJ0aS-demo")
         case "menu": StatusBarController.shared.openMenu()
+        case "envimport": envImportOpen = true
         default: break
         }
     }
@@ -136,6 +139,7 @@ final class AppState {
         entries = []
         favicons = ServiceCatalog.bundledFavicons
         quickAdd = nil
+        envImportOpen = false
         selection = nil
         phase = .locked
     }
@@ -199,6 +203,14 @@ final class AppState {
         } catch {
             show(error.localizedDescription)
         }
+    }
+
+    /// Adds entries reviewed in the .env import.
+    func importEntries(_ new: [Entry]) {
+        guard isUnlocked, !new.isEmpty else { return }
+        mutate { db in for e in new { try db.upsert(e) } }
+        refreshFavicons()
+        show(t("%d Keys importiert", new.count))
     }
 
     // MARK: JSON export / import (plaintext)

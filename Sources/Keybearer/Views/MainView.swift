@@ -77,6 +77,9 @@ struct MainView: View {
         .sheet(item: $state.editing) { entry in
             EntryEditor(entry: entry, isNew: state.isNew(entry))
         }
+        .sheet(isPresented: $state.envImportOpen) {
+            EnvImportView()
+        }
     }
 
     private var sidebar: some View {

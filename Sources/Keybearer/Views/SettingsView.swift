@@ -3,6 +3,7 @@ import AppKit
 
 struct SettingsView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.openWindow) private var openWindow
     @State private var changingPassword = false
     @State private var confirmingDeleteAll = false
     @State private var confirmingReset = false
@@ -87,6 +88,13 @@ struct SettingsView: View {
 
             Form {
                 Section(t("Daten")) {
+                    Button(t("Keys aus .env importieren …")) {
+                        NSApp.keyWindow?.close()
+                        openWindow(id: "main")
+                        NSApp.activate()
+                        state.envImportOpen = true
+                    }
+                    .disabled(!state.isUnlocked)
                     Button(t("Als JSON exportieren (Klartext) …")) { state.exportJSON() }
                         .disabled(!state.isUnlocked)
                     Button(t("Aus JSON importieren …")) { state.importJSON() }

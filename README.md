@@ -34,6 +34,7 @@ Opening a password manager, searching for the provider and copying the key – f
 - **Paste instead of typing** – press <kbd>⌘V</kbd> with a key on the clipboard. Keybearer detects the service, logo, live/test environment and variable name.
 - **200+ services built in** – Anthropic, OpenAI, Stripe, GitHub, Cloudflare, Hugging Face, Groq, Mollie, Brevo, Firecrawl and many more, with docs and “manage keys” links. All logos ship with the app.
 - **Servers, too** – paste `ssh root@host -p 22` and host, user and port are split up.
+- **Import from `.env` files** – pick a file, a project folder or scan your home folder. Every file and every variable is listed with the detected service; you choose what to keep and can rename it first. Runs fully offline and never changes your files.
 - **Terminal-ready** – copy any key as `export OPENAI_API_KEY=…`.
 - **Touch ID**, auto-lock, clipboard clearing, German & English, import from [Hatch](https://hatch.ansgarscheffold.com).
 - **Native and tiny** – SwiftUI + AppKit, no Electron, no third-party dependencies.

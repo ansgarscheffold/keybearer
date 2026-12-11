@@ -179,6 +179,24 @@ final class Loc {
         "Falsches Export-Passwort.": "Wrong export password.", "Keine gültige Hatch-Exportdatei.": "Not a valid Hatch export file.",
         "Aus Hatch importiert": "Imported from Hatch",
 
+
+        // .env import
+        "Keys aus .env importieren …": "Import Keys from .env …", "Keys aus .env-Dateien importieren": "Import keys from .env files",
+        "Alles passiert lokal auf diesem Mac, ohne Internet und ohne KI. Nichts wird verändert.": "Everything happens locally on this Mac, without internet or AI. Nothing is changed.",
+        "Neue Suche": "New search", "Nur mögliche Keys anzeigen": "Show likely keys only", "%d von %d ausgewählt": "%d of %d selected",
+        "%d importieren": "Import %d", "Datei auswählen …": "Choose File …", "Eine oder mehrere .env-Dateien direkt öffnen.": "Open one or more .env files directly.",
+        "Ordner durchsuchen …": "Search Folder …", "Einen Projektordner samt Unterordnern nach .env-Dateien durchsuchen.": "Search a project folder and its subfolders for .env files.",
+        "Home-Ordner durchsuchen": "Search Home Folder",
+        "Deinen ganzen Benutzerordner durchsuchen. Kann eine Weile dauern; macOS fragt eventuell nach Zugriff auf Dokumente oder Schreibtisch.": "Search your whole user folder. This can take a while; macOS may ask for access to Documents or Desktop.",
+        "Übersprungen werden u. a. node_modules, .git, Library und Vorlagen wie .env.example.": "Skipped: node_modules, .git, Library, templates like .env.example and more.",
+        "Durchsuche %@ …": "Searching %@ …", "%d Ordner geprüft": "%d folders checked", "Suche abbrechen": "Stop search",
+        "Keine .env-Dateien gefunden.": "No .env files found.",
+        "In den gefundenen Dateien sieht nichts nach einem Key aus. Schalte „Nur mögliche Keys anzeigen“ aus, um alle Variablen zu sehen.": "Nothing in the files found looks like a key. Turn off “Show likely keys only” to see all variables.",
+        "%d Dateien gefunden": "%d files found", "%d Variablen ausgeblendet": "%d variables hidden",
+        "Schon im Tresor: %@": "Already in vault: %@", "Doppelt": "Duplicate", "Kein Key?": "Not a key?",
+        ".env-Datei auswählen": "Choose .env file", "Ordner durchsuchen": "Search folder",
+        "Durchsuchen": "Search", "Importiert aus %@ (Zeile %d)": "Imported from %@ (line %d)", "%d Keys importiert": "%d keys imported",
+
         // About
         "Keybearer ist kostenlos und Open Source. Wenn es dir Zeit spart, freue ich mich über einen Kaffee.": "Keybearer is free and open source. If it saves you time, a coffee is much appreciated.",
         "Spendier mir einen Kaffee": "Buy me a coffee", "Spendier mir einen Kaffee …": "Buy me a coffee …",

@@ -23,6 +23,9 @@ struct KeybearerApp: App {
                 Button(t("Neuer Server")) { state.newEntry(.server) }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                 Divider()
+                Button(t("Keys aus .env importieren …")) { state.envImportOpen = true }
+                    .keyboardShortcut("i", modifiers: [.command, .shift])
+                    .disabled(!state.isUnlocked)
                 Button(t("Server aus Hatch importieren …")) { state.importFromHatch() }
                     .disabled(!state.isUnlocked)
             }
