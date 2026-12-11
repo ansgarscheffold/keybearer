@@ -206,11 +206,13 @@ final class AppState {
     }
 
     /// Adds entries reviewed in the .env import.
-    func importEntries(_ new: [Entry]) {
-        guard isUnlocked, !new.isEmpty else { return }
-        mutate { db in for e in new { try db.upsert(e) } }
+    func importEntries(_ new: [Entry], replaced: [Entry] = []) {
+        guard isUnlocked, !(new.isEmpty && replaced.isEmpty) else { return }
+        mutate { db in for e in new + replaced { try db.upsert(e) } }
         refreshFavicons()
-        show(t("%d Keys importiert", new.count))
+        var msg = t("%d Keys importiert", new.count)
+        if !replaced.isEmpty { msg += " · " + t("%d aktualisiert", replaced.count) }
+        show(msg)
     }
 
     // MARK: JSON export / import (plaintext)
