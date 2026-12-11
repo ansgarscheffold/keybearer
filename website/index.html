@@ -316,7 +316,7 @@
   (function () {
     var v = document.getElementById('demoVid'), btn = document.getElementById('vPlay'), bar = document.getElementById('vBar');
     if (!v) return;
-    var box = v.parentElement, fill = bar.querySelector('b'), SPEED = 1.7;
+    var box = v.parentElement, fill = bar.querySelector('b'), SPEED = 2.5;
     btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
     v.defaultPlaybackRate = SPEED; v.playbackRate = SPEED;
     function sync() { box.classList.toggle('playing', !v.paused); }
