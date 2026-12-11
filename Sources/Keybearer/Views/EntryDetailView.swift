@@ -119,7 +119,7 @@ struct FieldRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(field.displayLabel)
                     .font(.caption)
@@ -133,6 +133,7 @@ struct FieldRow: View {
             Spacer(minLength: 8)
             if hover && !copied {
                 Text(t("Klicken zum Kopieren")).font(.caption).foregroundStyle(.tertiary)
+                    .frame(height: 28)
             }
             if field.isSecret {
                 HoverIconButton(symbol: revealed ? t("eye.slash") : t("eye"), help: revealed ? t("Verbergen") : t("Anzeigen")) {

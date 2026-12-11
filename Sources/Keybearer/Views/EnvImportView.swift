@@ -19,12 +19,13 @@ struct EnvImportView: View {
         var subtitle: String
         var envName: String
         var serviceID: String?
+        var guess: Service?
         var resolution: Resolution = .create
         var service: Service? { ServiceCatalog.service(serviceID) }
         var value: String { variable.value }
     }
 
-    enum Phase: Equatable { case start, scanning, results }
+    enum Phase: Equatable { case start, scanning, paste, results }
 
     @State private var phase: Phase = .start
     @State private var candidates: [Candidate] = []
@@ -38,6 +39,9 @@ struct EnvImportView: View {
     @State private var scannedFolders = 0
     @State private var scanPath = ""
     @State private var scanRoot = ""
+    @State private var pastedText = ""
+    static let pastedURL = URL(string: "keybearer-paste:///Eingef%C3%BCgter%20Text")!
+    static func isPasted(_ u: URL) -> Bool { u.scheme == "keybearer-paste" }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,6 +50,7 @@ struct EnvImportView: View {
             switch phase {
             case .start: startView
             case .scanning: scanningView
+            case .paste: pasteView
             case .results: resultsView
             }
             Divider()
@@ -68,13 +73,13 @@ struct EnvImportView: View {
                 .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text(t("Keys aus .env-Dateien importieren")).font(.headline)
+                Text(t("Keys importieren")).font(.headline)
                 Text(t("Alles passiert lokal auf diesem Mac, ohne Internet und ohne KI. Nichts wird verändert."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if phase == .results {
-                Button(t("Neue Suche")) { reset() }
+            if phase == .results || phase == .paste {
+                Button(phase == .paste ? t("Zurück") : t("Neue Suche")) { reset() }
             }
         }
         .padding(16)
@@ -112,6 +117,11 @@ struct EnvImportView: View {
             Spacer()
             sourceButton(symbol: "doc", title: t("Datei auswählen …"),
                          detail: t("Eine oder mehrere .env-Dateien direkt öffnen.")) { pickFiles() }
+            sourceButton(symbol: "text.alignleft", title: t("Text einfügen …"),
+                         detail: t("Mehrere Keys einfügen: als NAME=wert oder einfach untereinander, ein Key pro Zeile.")) {
+                pastedText = ""
+                phase = .paste
+            }
             sourceButton(symbol: "folder", title: t("Ordner durchsuchen …"),
                          detail: t("Einen Projektordner samt Unterordnern nach .env-Dateien durchsuchen.")) { pickFolder() }
             sourceButton(symbol: "house", title: t("Home-Ordner durchsuchen"),
@@ -147,6 +157,33 @@ struct EnvImportView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: Paste
+
+    private var pasteView: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(t("Keys einfügen")).font(.headline)
+            Text(t("Ein Key pro Zeile. Erlaubt sind NAME=wert, Name: wert, „OpenAI sk-…“ oder nur der Key. Dienste werden am Format oder am Namen erkannt."))
+                .font(.callout).foregroundStyle(.secondary)
+            TextEditor(text: $pastedText)
+                .font(.body.monospaced())
+                .scrollContentBackground(.hidden)
+                .padding(8)
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.primary.opacity(0.15)))
+            HStack {
+                let n = EnvImporter.parseFreeText(pastedText).count
+                Text(n == 0 ? t("Noch keine Keys erkannt.") : t("%d Keys erkannt", n))
+                    .font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button(t("Weiter")) { loadPasted() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(n == 0)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Scanning
@@ -220,10 +257,13 @@ struct EnvImportView: View {
                 for i in (on ? shown : all) { candidates[i].include = on }
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text(EnvImporter.projectName(of: file)).font(.body.weight(.medium)).lineLimit(1)
-                Text(file.lastPathComponent + " · " + displayPath(file))
-                    .font(.caption2.monospaced()).foregroundStyle(.secondary)
-                    .lineLimit(1).truncationMode(.head)
+                Text(Self.isPasted(file) ? t("Eingefügter Text") : EnvImporter.projectName(of: file))
+                    .font(.body.weight(.medium)).lineLimit(1)
+                if !Self.isPasted(file) {
+                    Text(file.lastPathComponent + " · " + displayPath(file))
+                        .font(.caption2.monospaced()).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.head)
+                }
             }
             Spacer(minLength: 4)
             Text("\(picked)/\(shown.count)")
@@ -254,18 +294,22 @@ struct EnvImportView: View {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(EnvImporter.projectName(of: file)).font(.headline)
-                        Text(file.path(percentEncoded: false)).font(.caption.monospaced()).foregroundStyle(.secondary)
-                            .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                        Text(Self.isPasted(file) ? t("Eingefügter Text") : EnvImporter.projectName(of: file)).font(.headline)
+                        if !Self.isPasted(file) {
+                            Text(file.path(percentEncoded: false)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                                .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                        }
                     }
                     Spacer()
                     TextField(t("Filtern"), text: $filter)
                         .textFieldStyle(.roundedBorder).frame(width: 150)
-                    Button {
-                        NSWorkspace.shared.activateFileViewerSelecting([file])
-                    } label: { Image(systemName: "folder") }
-                        .buttonStyle(.borderless)
-                        .help(t("Im Finder zeigen"))
+                    if !Self.isPasted(file) {
+                        Button {
+                            NSWorkspace.shared.activateFileViewerSelecting([file])
+                        } label: { Image(systemName: "folder") }
+                            .buttonStyle(.borderless)
+                            .help(t("Im Finder zeigen"))
+                    }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10)
                 Divider()
@@ -316,6 +360,16 @@ struct EnvImportView: View {
                             .textSelection(.enabled)
                     }
                     badges(item, ctx, envMatch: envMatch)
+                    if item.serviceID == nil, let g = item.guess {
+                        Button {
+                            c.wrappedValue.serviceID = g.id
+                            c.wrappedValue.subtitle = g.name
+                        } label: {
+                            Label(t("Vermutlich %@ – übernehmen", g.name), systemImage: "questionmark.circle")
+                                .font(.caption2.weight(.semibold))
+                        }
+                        .buttonStyle(.plain).foregroundStyle(.tint)
+                    }
                 }
                 Spacer(minLength: 8)
                 HoverIconButton(symbol: revealed.contains(item.id) ? "eye.slash" : "eye",
@@ -344,7 +398,7 @@ struct EnvImportView: View {
                 Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
                     GridRow {
                         Text(t("Name")).foregroundStyle(.secondary)
-                        TextField(t("Name"), text: c.title)
+                        BoxedField(placeholder: t("Name"), text: c.title)
                     }
                     GridRow {
                         Text(t("Dienst / App")).foregroundStyle(.secondary)
@@ -353,7 +407,7 @@ struct EnvImportView: View {
                     }
                     GridRow {
                         Text(t("Umgebungsvariable")).foregroundStyle(.secondary)
-                        TextField("MY_API_KEY", text: c.envName).font(.body.monospaced())
+                        BoxedField(placeholder: "MY_API_KEY", text: c.envName, monospaced: true)
                     }
                 }
                 .font(.callout)
@@ -478,7 +532,7 @@ struct EnvImportView: View {
     static func title(for v: EnvImporter.Variable, service: Service?, file: URL) -> String {
         let base: String
         if let service, service.env.contains(v.name.uppercased()) { base = service.name } else { base = EnvImporter.prettify(v.name) }
-        return "\(base) – \(EnvImporter.projectName(of: file))"
+        return isPasted(file) ? base : "\(base) – \(EnvImporter.projectName(of: file))"
     }
 
     // MARK: Actions
@@ -532,15 +586,27 @@ struct EnvImportView: View {
 
     /// Reads all files and builds the review list. Values only live in memory.
     private func load(_ urls: [URL]) {
-        let parsed = urls.compactMap(EnvImporter.read)
+        show(urls.compactMap(EnvImporter.read))
+    }
+
+    private func loadPasted() {
+        let vars = EnvImporter.parseFreeText(pastedText)
+        guard !vars.isEmpty else { return }
+        show([EnvImporter.FoundFile(url: Self.pastedURL, variables: vars)])
+    }
+
+    private func show(_ parsed: [EnvImporter.FoundFile]) {
         var list: [Candidate] = []
         for file in parsed {
             for v in file.variables where !v.value.isEmpty {
-                let service = ServiceCatalog.detect(secret: v.value) ?? ServiceCatalog.detect(envName: v.name)
-                list.append(Candidate(file: file.url, variable: v, likelySecret: EnvImporter.looksLikeSecret(v),
-                                      include: false, title: Self.title(for: v, service: service, file: file.url),
-                                      subtitle: service?.name ?? EnvImporter.projectName(of: file.url),
-                                      envName: v.name, serviceID: service?.id))
+                let id = ServiceCatalog.identify(secret: v.value, envName: v.name)
+                let service = id.service
+                // Pasted keys are always meant to be imported, even when nothing says "secret".
+                let secret = EnvImporter.looksLikeSecret(v) || Self.isPasted(file.url)
+                list.append(Candidate(file: file.url, variable: v, likelySecret: secret,
+                                      include: false, title: Self.title(for: v, service: service ?? id.guess, file: file.url),
+                                      subtitle: service?.name ?? (Self.isPasted(file.url) ? "" : EnvImporter.projectName(of: file.url)),
+                                      envName: v.name, serviceID: service?.id, guess: id.guess))
             }
         }
         files = parsed.map(\.url)
@@ -565,7 +631,7 @@ struct EnvImportView: View {
         var replaced: [Entry] = []
         for value in order {
             guard let group = groups[value], let c = group.first else { continue }
-            let sources = group.map { t("Importiert aus %@ (Zeile %d)", $0.file.path(percentEncoded: false), $0.variable.line) }
+            let sources = group.map { Self.isPasted($0.file) ? t("Aus eingefügtem Text importiert") : t("Importiert aus %@ (Zeile %d)", $0.file.path(percentEncoded: false), $0.variable.line) }
                 .joined(separator: "\n")
             if c.resolution == .replace, var existing = ctx.byEnv[c.envName.uppercased()],
                let idx = existing.fields.firstIndex(where: { $0.isSecret }) {
@@ -594,5 +660,30 @@ struct EnvImportView: View {
         }
         state.importEntries(created, replaced: replaced)
         dismiss()
+    }
+}
+
+
+/// Text field that visibly reads as editable: filled box, border, accent ring on focus.
+private struct BoxedField: View {
+    let placeholder: String
+    @Binding var text: String
+    var monospaced = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            TextField(placeholder, text: $text)
+                .textFieldStyle(.plain)
+                .font(monospaced ? .body.monospaced() : .body)
+                .focused($focused)
+            Image(systemName: "pencil")
+                .font(.caption2).foregroundStyle(.tertiary)
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 28)
+        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6)
+            .strokeBorder(focused ? Color.accentColor.opacity(0.6) : Color.primary.opacity(0.2)))
     }
 }

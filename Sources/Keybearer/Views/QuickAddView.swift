@@ -45,7 +45,7 @@ struct QuickAddView: View {
         p.value = raw
         p.server = p.envName == nil ? ServerAddress(raw) : nil
         if p.server == nil {
-            p.detected = ServiceCatalog.detect(secret: raw) ?? p.envName.flatMap(ServiceCatalog.detect(envName:))
+            p.detected = ServiceCatalog.identify(secret: raw, envName: p.envName).service
             p.environment = ServiceCatalog.environment(of: raw)
         }
         return p

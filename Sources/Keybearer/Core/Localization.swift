@@ -182,6 +182,13 @@ final class Loc {
 
         // .env import
         "Keys aus .env importieren …": "Import Keys from .env …", "Keys aus .env-Dateien importieren": "Import keys from .env files",
+        "Keys importieren": "Import keys", "Text einfügen …": "Paste text …",
+        "Mehrere Keys einfügen: als NAME=wert oder einfach untereinander, ein Key pro Zeile.": "Paste several keys: as NAME=value or simply one key per line.",
+        "Keys einfügen": "Paste keys",
+        "Ein Key pro Zeile. Erlaubt sind NAME=wert, Name: wert, „OpenAI sk-…“ oder nur der Key. Dienste werden am Format oder am Namen erkannt.": "One key per line. Allowed: NAME=value, Name: value, “OpenAI sk-…” or just the key. Services are recognised by format or name.",
+        "Noch keine Keys erkannt.": "No keys recognised yet.", "%d Keys erkannt": "%d keys recognised",
+        "Eingefügter Text": "Pasted text", "Aus eingefügtem Text importiert": "Imported from pasted text",
+        "Vermutlich %@ – übernehmen": "Probably %@ – use it",
         "Alles passiert lokal auf diesem Mac, ohne Internet und ohne KI. Nichts wird verändert.": "Everything happens locally on this Mac, without internet or AI. Nothing is changed.",
         "Neue Suche": "New search", "Nur mögliche Keys anzeigen": "Show likely keys only", "%d von %d ausgewählt": "%d of %d selected",
         "%d importieren": "Import %d", "Datei auswählen …": "Choose File …", "Eine oder mehrere .env-Dateien direkt öffnen.": "Open one or more .env files directly.",

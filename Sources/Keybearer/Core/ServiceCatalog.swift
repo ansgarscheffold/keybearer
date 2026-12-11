@@ -60,34 +60,69 @@ enum ServiceCatalog {
 
     // MARK: Detection
 
-    /// Prefixes that are too generic to identify a service on their own (e.g. "PK", "sk").
-    private static func isWeak(_ prefix: String) -> Bool {
-        prefix.hasPrefix("~") || (prefix.count < 4 && prefix.allSatisfy { $0.isLetter || $0.isNumber })
+    /// Prefixes shared by many providers (OpenAI-style `sk-`, generic `key_`, `live_` …).
+    /// They never assign a service on their own, only suggest one.
+    private static let genericPrefixes: Set<String> = [
+        "sk-", "key_", "live_", "test_", "sandbox_", "access_", "ak-", "as-", "fc-", "pa-", "aqe", "eaaa", "bsa", "pk", "ak",
+    ]
+
+    private static func isGeneric(_ prefix: String) -> Bool {
+        let p = prefix.hasPrefix("~") ? String(prefix.dropFirst()) : prefix
+        return genericPrefixes.contains(p.lowercased()) || (p.count < 4 && p.allSatisfy { $0.isLetter || $0.isNumber })
     }
 
+    /// Provider-specific prefixes (`sk-ant-`, `ghp_`, `gsk_` …): safe to assign automatically.
     private static let prefixTable: [(prefix: String, service: Service)] = all
-        .flatMap { s in s.prefixes.filter { !isWeak($0) }.map { ($0, s) } }
+        .flatMap { s in s.prefixes.filter { !isGeneric($0) }.map { ($0, s) } }
         .sorted { $0.0.count > $1.0.count }
 
+    /// Generic prefixes: only a hint.
     private static let weakTable: [(prefix: String, service: Service)] = all
-        .flatMap { s in s.prefixes.filter { $0.hasPrefix("~") }.map { (String($0.dropFirst()), s) } }
+        .flatMap { s in s.prefixes.filter { isGeneric($0) }.map { (String($0.hasPrefix("~") ? $0.dropFirst() : Substring($0)), s) } }
         .sorted { $0.0.count > $1.0.count }
 
+    /// Unambiguous match from a provider-specific prefix.
     static func detect(secret raw: String) -> Service? {
         let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard key.count >= 8 else { return nil }
-        if let hit = prefixTable.first(where: { key.hasPrefix($0.prefix) }) { return hit.service }
+        return prefixTable.first(where: { key.hasPrefix($0.prefix) })?.service
+    }
+
+    /// Best guess from a generic prefix (e.g. `sk-` → OpenAI). Never assign automatically.
+    static func guess(secret raw: String) -> Service? {
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard key.count >= 8 else { return nil }
         return weakTable.first(where: { key.hasPrefix($0.prefix) })?.service
+    }
+
+    /// The value has a known format (unique or generic prefix).
+    static func hasKnownFormat(_ raw: String) -> Bool { detect(secret: raw) != nil || guess(secret: raw) != nil }
+
+    /// Combines token and variable name: a provider-specific prefix wins, then the variable
+    /// name, and only then a generic prefix as a non-confident suggestion.
+    static func identify(secret: String, envName: String?) -> (service: Service?, guess: Service?) {
+        if let s = detect(secret: secret) { return (s, nil) }
+        if let n = envName, let s = detect(envName: n) { return (s, nil) }
+        return (nil, guess(secret: secret))
     }
 
     static func detect(envName raw: String) -> Service? {
         let name = raw.uppercased()
         if let exact = all.first(where: { $0.env.contains(name) }) { return exact }
-        // e.g. MY_OPENAI_KEY → OpenAI
-        let token = name.replacingOccurrences(of: "_", with: "")
+        // Whole words only: MY_OPENAI_KEY → OpenAI, but not OPENAIRE_KEY.
+        let parts = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
         return all.first { s in
-            let n = s.id.uppercased().replacingOccurrences(of: "-", with: "")
-            return n.count >= 4 && token.contains(n)
+            let candidates = Set([s.id, s.name].map { $0.uppercased().filter { $0.isLetter || $0.isNumber } })
+                .filter { $0.count >= 4 }
+            guard !candidates.isEmpty else { return false }
+            for start in parts.indices {
+                var joined = ""
+                for part in parts[start...].prefix(3) {
+                    joined += part
+                    if candidates.contains(joined) { return true }
+                }
+            }
+            return false
         }
     }
 

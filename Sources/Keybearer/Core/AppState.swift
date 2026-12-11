@@ -463,7 +463,7 @@ struct QuickAddRequest: Identifiable {
 
     static func looksLikeSecret(_ s: String) -> Bool {
         guard !s.contains("\n"), s.count >= 12, s.count <= 600 else { return false }
-        if ServerAddress(s) != nil || ServiceCatalog.detect(secret: s) != nil { return true }
+        if ServerAddress(s) != nil || ServiceCatalog.hasKnownFormat(s) { return true }
         let noSpaces = !s.contains(" ")
         let mixed = s.contains(where: \.isNumber) && s.contains(where: \.isLetter)
         return noSpaces && mixed && s.count >= 20

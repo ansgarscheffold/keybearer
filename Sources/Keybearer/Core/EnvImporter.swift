@@ -110,6 +110,62 @@ enum EnvImporter {
         return result
     }
 
+    /// Free-text import: one key per line. Understands `NAME=value`, `NAME: value`, `Label value`
+    /// and bare keys. Quotes and `#` / `//` comments are stripped. Names that are not valid
+    /// variable names (e.g. "OpenAI Key") become `OPENAI_KEY`; bare keys are named after the
+    /// detected service (`OPENAI_API_KEY`) or `KEY_1`, `KEY_2` …
+    static func parseFreeText(_ text: String) -> [Variable] {
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines)
+        var result: [Variable] = []
+        var unnamed = 0
+        func unquote(_ s: String) -> String {
+            var v = s.trimmingCharacters(in: .whitespaces)
+            if v.count >= 2, let q = v.first, "\"'`".contains(q), v.last == q { v = String(v.dropFirst().dropLast()) }
+            return v.trimmingCharacters(in: CharacterSet(charactersIn: ",;"))
+        }
+        for (i, raw) in lines.enumerated() {
+            var line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("export ") { line = String(line.dropFirst(7)) }
+            guard !line.isEmpty, !line.hasPrefix("#"), !line.hasPrefix("//") else { continue }
+            if let hash = line.range(of: " #") { line = String(line[..<hash.lowerBound]) }
+
+            var name: String?
+            var value = line
+            // NAME=value or NAME: value (":" only when it is not part of "://")
+            var sep: String.Index?
+            for idx in line.indices {
+                let c = line[idx]
+                if c == "=" { sep = idx; break }
+                if c == ":", !line[line.index(after: idx)...].hasPrefix("//") { sep = idx; break }
+            }
+            if let sep, line.distance(from: line.startIndex, to: sep) <= 60,
+               !line[..<sep].trimmingCharacters(in: .whitespaces).isEmpty {
+                name = line[..<sep].trimmingCharacters(in: .whitespaces)
+                value = String(line[line.index(after: sep)...])
+            } else if let lastSpace = line.lastIndex(of: " ") {
+                // "Label key" → the last word is the key when it looks like one.
+                let last = String(line[line.index(after: lastSpace)...])
+                let head = line[..<lastSpace].trimmingCharacters(in: .whitespaces)
+                if !head.isEmpty, last.count >= 8 { name = head; value = last }
+            }
+            value = unquote(value)
+            guard value.count >= 4, !(name == nil && value.contains(" ")) else { continue }
+            var finalName: String
+            if let n = name {
+                let isIdent = n.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "." || $0 == "-" }
+                finalName = isIdent ? n : n.uppercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: "_")
+                if finalName.isEmpty { continue }
+            } else if let s = ServiceCatalog.detect(secret: value), let env = s.env.first {
+                finalName = env
+            } else {
+                unnamed += 1
+                finalName = "KEY_\(unnamed)"
+            }
+            result.append(Variable(name: finalName, value: value, line: i + 1))
+        }
+        return result
+    }
+
     private static func closingIndex(_ quote: Character, in s: String) -> String.Index? {
         var escaped = false
         for idx in s.indices {
@@ -132,7 +188,7 @@ enum EnvImporter {
     static func looksLikeSecret(_ v: Variable) -> Bool {
         if isPlaceholder(v.value) { return false }
         let upper = v.name.uppercased()
-        if ServiceCatalog.detect(secret: v.value) != nil { return true }
+        if ServiceCatalog.hasKnownFormat(v.value) { return true }
         if secretWords.contains(where: { upper.contains($0) }) { return true }
         if upper.hasSuffix("_URL") || upper.hasSuffix("_URI"), v.value.contains("://"), v.value.contains("@") { return true } // DB URL with credentials
         return false
