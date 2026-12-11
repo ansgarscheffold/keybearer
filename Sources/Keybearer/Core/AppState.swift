@@ -34,6 +34,20 @@ final class AppState {
         }
     }
 
+    /// Menu-bar-only mode: no Dock icon, no window at launch. Implies the menu bar icon.
+    var menuBarOnly: Bool = UserDefaults.standard.bool(forKey: "menuBarOnly") {
+        didSet {
+            UserDefaults.standard.set(menuBarOnly, forKey: "menuBarOnly")
+            if menuBarOnly { showMenuBarIcon = true }
+            applyActivationPolicy()
+        }
+    }
+
+    func applyActivationPolicy() {
+        NSApplication.shared.setActivationPolicy(menuBarOnly ? .accessory : .regular)
+        if !menuBarOnly { NSApp.activate() }
+    }
+
     var quickUnlockEnabled = QuickUnlock.isEnabled
     var autoLockMinutes: Int = UserDefaults.standard.object(forKey: "autoLockMinutes") as? Int ?? 5 {
         didSet { UserDefaults.standard.set(autoLockMinutes, forKey: "autoLockMinutes") }

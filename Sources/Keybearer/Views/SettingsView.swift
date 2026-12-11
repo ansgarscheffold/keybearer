@@ -23,6 +23,10 @@ struct SettingsView: View {
                     Toggle(isOn: $state.showMenuBarIcon) {
                         Label(t("Symbol in der Menüleiste"), systemImage: "menubar.rectangle")
                     }
+                    .disabled(state.menuBarOnly)
+                    Toggle(isOn: $state.menuBarOnly) {
+                        Label(t("Nur Menüleiste (kein Dock-Symbol)"), systemImage: "dock.rectangle")
+                    }
                 }
 
                 Section {

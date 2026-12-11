@@ -5,6 +5,7 @@ struct OnboardingView: View {
     @State private var step = 0
     @State private var password = ""
     @State private var confirm = ""
+    @State private var menuBarOnly = false
     @State private var busy = false
     @State private var error: String?
     @FocusState private var focus: Field?
@@ -20,6 +21,7 @@ struct OnboardingView: View {
                 switch step {
                 case 0: welcome
                 case 1: passwordStep
+                case 2: modeStep
                 default: quickUnlockStep
                 }
             }
@@ -29,7 +31,7 @@ struct OnboardingView: View {
                 insertion: .move(edge: .trailing).combined(with: .opacity),
                 removal: .move(edge: .leading).combined(with: .opacity)))
             Spacer(minLength: 20)
-            PageDots(count: 3, index: step).padding(.bottom, 26)
+            PageDots(count: 4, index: step).padding(.bottom, 26)
         }
         .padding(.horizontal, 40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -119,6 +121,57 @@ struct OnboardingView: View {
         .onAppear { focus = .password }
     }
 
+    private var modeStep: some View {
+        VStack(spacing: 22) {
+            StepIcon(symbol: "menubar.rectangle")
+            VStack(spacing: 8) {
+                Text(t("Wie möchtest du Keybearer nutzen?"))
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .multilineTextAlignment(.center)
+                Text(t("Du kannst das jederzeit in den Einstellungen ändern."))
+                    .foregroundStyle(.secondary)
+            }
+            VStack(spacing: 10) {
+                modeCard("dock.rectangle", t("Mit Dock-Symbol"),
+                         t("Keybearer erscheint im Dock und öffnet sein Fenster beim Start. Das Menüleisten-Symbol bleibt zusätzlich erhalten."),
+                         selected: !menuBarOnly) { menuBarOnly = false }
+                modeCard("menubar.rectangle", t("Nur Menüleiste"),
+                         t("Kein Dock-Symbol, kein Fenster beim Start. Alles läuft über das Menüleisten-Symbol: suchen, kopieren, entsperren."),
+                         selected: menuBarOnly) { menuBarOnly = true }
+            }
+            PrimaryButton(title: t("Weiter")) { step = 3 }
+            Button(t("Zurück")) { step = 1 }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func modeCard(_ symbol: String, _ title: String, _ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.brand)
+                    .frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).fontWeight(.semibold)
+                    Text(text).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Color.brand : Color.secondary.opacity(0.5))
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.background.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(selected ? Color.brand : Color.secondary.opacity(0.25), lineWidth: selected ? 2 : 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var quickUnlockStep: some View {
         let available = QuickUnlock.isAvailable
         return VStack(spacing: 22) {
@@ -146,7 +199,7 @@ struct OnboardingView: View {
             if let error {
                 Text(error).font(.callout).foregroundStyle(.red)
             }
-            Button(t("Zurück")) { step = 1 }
+            Button(t("Zurück")) { step = 2 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.tertiary)
                 .disabled(busy)
@@ -158,6 +211,7 @@ struct OnboardingView: View {
         error = nil
         Task {
             do {
+                state.menuBarOnly = menuBarOnly
                 try await state.createVault(password: password, enableQuickUnlock: quick)
                 password = ""; confirm = ""
             } catch {

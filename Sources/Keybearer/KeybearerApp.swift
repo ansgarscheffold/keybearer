@@ -33,6 +33,10 @@ struct KeybearerApp: App {
                 Button(t("Geheimnis kopieren")) { state.copyPrimarySecret() }
                     .keyboardShortcut("c", modifiers: [.command, .shift])
                     .disabled(state.selectedEntry?.primarySecret == nil)
+                Button(t("Tresor-Datei im Finder zeigen")) {
+                    NSWorkspace.shared.activateFileViewerSelecting([VaultStore.fileURL])
+                }
+                .disabled(!VaultStore.exists)
                 Divider()
                 Button(t("Sperren")) { state.lock() }
                     .keyboardShortcut("l")
@@ -68,6 +72,7 @@ struct AboutCommand: View {
 }
 
 struct RootView: View {
+    @MainActor static var launched = false
     @Environment(AppState.self) private var state
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
@@ -97,6 +102,18 @@ struct RootView: View {
         }
         .deleteConfirmation(for: $state.pendingDelete) { state.delete($0) }
         .onAppear {
+            if !RootView.launched {
+                RootView.launched = true
+                if state.menuBarOnly {
+                    state.applyActivationPolicy()
+                    // Start silently in the menu bar, unless the vault still has to be set up.
+                    if state.phase != .onboarding {
+                        DispatchQueue.main.async {
+                            NSApp.windows.first { $0.identifier?.rawValue.hasPrefix("main") == true }?.close()
+                        }
+                    }
+                }
+            }
             StatusBarController.shared.openWindow = openWindow
             StatusBarController.shared.openSettings = openSettings
         }

@@ -89,6 +89,13 @@ final class Loc {
         "Passwort wiederholen": "Repeat password",
         "Die Passwörter stimmen nicht überein.": "The passwords don't match.",
         "Schneller entsperren": "Unlock faster",
+        "Tresor-Datei im Finder zeigen": "Show vault file in Finder",
+        "Nur Menüleiste (kein Dock-Symbol)": "Menu bar only (no Dock icon)",
+        "Wie möchtest du Keybearer nutzen?": "How do you want to use Keybearer?",
+        "Du kannst das jederzeit in den Einstellungen ändern.": "You can change this anytime in Settings.",
+        "Mit Dock-Symbol": "With Dock icon", "Nur Menüleiste": "Menu bar only",
+        "Keybearer erscheint im Dock und öffnet sein Fenster beim Start. Das Menüleisten-Symbol bleibt zusätzlich erhalten.": "Keybearer appears in the Dock and opens its window at launch. The menu bar icon stays as well.",
+        "Kein Dock-Symbol, kein Fenster beim Start. Alles läuft über das Menüleisten-Symbol: suchen, kopieren, entsperren.": "No Dock icon, no window at launch. Everything runs from the menu bar icon: search, copy, unlock.",
         "Entsperre Keybearer mit Touch ID, statt jedes Mal dein Master-Passwort einzugeben. Der Schlüssel liegt im macOS-Schlüsselbund und wird erst nach deinem Fingerabdruck freigegeben.":
             "Unlock Keybearer with Touch ID instead of typing your master password every time. The key lives in the macOS keychain and is only released after your fingerprint.",
         "Auf diesem Mac ist Touch ID gerade nicht verfügbar. Du kannst es später in den Einstellungen aktivieren.":
