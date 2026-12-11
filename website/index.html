@@ -34,7 +34,7 @@
   nav { position: sticky; top: 0; z-index: 10; background: rgb(250 250 249 / .82); backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--line); }
   nav .wrap { display: flex; align-items: center; height: 60px; gap: 28px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; }
-  .brand img { width: 28px; height: 28px; }
+  .brand img { width: 40px; height: 40px; margin: -3px -2px -3px -4px; filter: drop-shadow(0 0 .6px rgb(0 0 0 / .35)) drop-shadow(0 2px 4px rgb(0 0 0 / .20)); }
   nav ul { display: flex; gap: 26px; list-style: none; margin-left: auto; font-size: 14px; color: var(--muted); }
   nav ul a:hover { color: var(--fg); }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font: 12px var(--mono); }
@@ -58,7 +58,7 @@
   .meta { font: 12.5px var(--mono); color: var(--faint); letter-spacing: .01em; }
   .shot { margin: 56px auto 0; position: relative; max-width: 1000px; }
   .shot::before { content: ""; position: absolute; inset: 10% 8% -4%; background: radial-gradient(60% 60% at 50% 40%, rgb(214 170 100 / .30), transparent 70%); filter: blur(40px); z-index: -1; }
-  .shot img { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .08); }
+  .shot img, .shot video { width: 100%; height: auto; display: block; border-radius: 14px; box-shadow: 0 40px 80px -30px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .08); }
 
   /* stats */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 88px; }
@@ -87,6 +87,7 @@
   .panel img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 24px 50px -20px rgb(0 0 0 / .7); }
   .panel.menu img { max-height: 520px; width: auto; }
   .cap { margin-top: 12px; font: 12.5px var(--mono); color: var(--muted); }
+  #demo .cap { text-align: center; margin-top: 18px; }
 
   /* security */
   .sec { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 44px; }
@@ -174,6 +175,20 @@
   </div>
 </header>
 
+<section id="demo" class="wrap">
+  <p class="eyebrow"><span lang="en">In action</span><span lang="de">Im Einsatz</span></p>
+  <h2>
+    <span lang="en">Copy it, paste it,<span class="soft">find it in a second.</span></span>
+    <span lang="de">Kopieren, einfügen,<span class="soft">in einer Sekunde wiederfinden.</span></span>
+  </h2>
+  <div class="shot">
+    <video autoplay muted loop playsinline preload="metadata" poster="img/keybearer-demo-poster.webp" width="1920" height="1142" aria-label="Keybearer demo: copy a key, paste it into Keybearer, then copy it again from the menu bar">
+      <source src="img/keybearer-demo.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="cap"><span lang="en">Copy a key → Keybearer recognizes the service → find it again from the menu bar in a second.</span><span lang="de">Key kopieren → Keybearer erkennt den Dienst → in einer Sekunde wieder aus der Menüleiste holen.</span></p>
+</section>
+
 <section id="features" class="wrap">
   <p class="eyebrow"><span lang="en">Why Keybearer</span><span lang="de">Warum Keybearer</span></p>
   <h2>
@@ -203,7 +218,16 @@
       <p><span lang="en">Every key knows its variable name. Copy it as <code>export OPENAI_API_KEY=…</code> and paste straight into your shell or <code>.env</code>.</span><span lang="de">Jeder Key kennt seinen Variablennamen. Kopiere ihn als <code>export OPENAI_API_KEY=…</code> direkt in die Shell oder <code>.env</code>.</span></p></div>
     <div class="card"><span class="n">06 — <span lang="en">NATIVE</span><span lang="de">NATIV</span></span>
       <h3><span lang="en">Small and native</span><span lang="de">Klein und nativ</span></h3>
-      <p><span lang="en">SwiftUI and AppKit, no Electron, no dependencies. Touch ID, German and English, imports servers from Hatch.</span><span lang="de">SwiftUI und AppKit, kein Electron, keine Abhängigkeiten. Touch ID, Deutsch und Englisch, Server-Import aus Hatch.</span></p></div>
+      <p><span lang="en">SwiftUI and AppKit, no Electron, no third-party dependencies. Available in German and English.</span><span lang="de">SwiftUI und AppKit, kein Electron, keine Abhängigkeiten von Drittanbietern. Auf Deutsch und Englisch.</span></p></div>
+    <div class="card"><span class="n">07 — <span lang="en">IMPORT</span><span lang="de">IMPORT</span></span>
+      <h3><span lang="en">Import from .env files</span><span lang="de">Import aus .env-Dateien</span></h3>
+      <p><span lang="en">Pick a file, a project folder or scan your home folder. Every variable is listed with its detected service — keep what you want, rename it first. Offline, and your files are never changed.</span><span lang="de">Datei, Projektordner oder den ganzen Home-Ordner auswählen. Jede Variable wird mit dem erkannten Dienst aufgelistet – du behältst, was du willst, und benennst vorher um. Offline, deine Dateien bleiben unverändert.</span></p></div>
+    <div class="card"><span class="n">08 — <span lang="en">YOUR DATA</span><span lang="de">DEINE DATEN</span></span>
+      <h3><span lang="en">Move in, move out</span><span lang="de">Rein und wieder raus</span></h3>
+      <p><span lang="en">Import from JSON or from Hatch, export your vault as JSON (plain text, with a warning), or wipe everything with one click. No lock-in.</span><span lang="de">Import aus JSON oder Hatch, Export als JSON (Klartext, mit Warnhinweis) oder alles mit einem Klick löschen. Kein Lock-in.</span></p></div>
+    <div class="card"><span class="n">09 — <span lang="en">LOCK</span><span lang="de">SPERRE</span></span>
+      <h3><span lang="en">Touch ID and auto-lock</span><span lang="de">Touch ID und Auto-Sperre</span></h3>
+      <p><span lang="en">Unlock with Touch ID. Locks on idle, sleep and screen lock; copied secrets are marked concealed and cleared from the clipboard.</span><span lang="de">Entsperren mit Touch ID. Sperrt bei Inaktivität, Ruhezustand und Bildschirmsperre; kopierte Geheimnisse sind als verborgen markiert und werden aus der Zwischenablage gelöscht.</span></p></div>
   </div>
 
   <div class="split">
