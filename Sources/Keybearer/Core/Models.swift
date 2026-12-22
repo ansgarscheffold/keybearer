@@ -74,12 +74,13 @@ struct Entry: Identifiable, Hashable, Codable {
     var updated = Date()
     var serviceID: String? = nil
     var envName: String = ""
+    var expires: Date? = nil
 
     var service: Service? { ServiceCatalog.service(serviceID) }
 
     var envExport: String? {
         guard !envName.isEmpty, let v = primarySecret?.value else { return nil }
-        return "export \(envName)=\(v)"
+        return "export \(envName)=\(Shell.quote(v))"
     }
 
     static func new(_ kind: EntryKind) -> Entry {
@@ -95,10 +96,49 @@ struct Entry: Identifiable, Hashable, Codable {
     var primarySecret: EntryField? { fields.first { $0.isSecret && !$0.value.isEmpty } }
 
     var sshCommand: String? {
-        guard kind == .server, let host = value("Host") else { return nil }
+        guard kind == .server, let host = value("Host"), !host.hasPrefix("-") else { return nil }
         let user = value("Benutzer").map { "\($0)@" } ?? ""
-        let port = value("Port").flatMap { $0 == "22" ? nil : " -p \($0)" } ?? ""
-        return "ssh \(user)\(host)\(port)"
+        let port = value("Port").flatMap { $0 == "22" ? nil : " -p \(Shell.quote($0))" } ?? ""
+        return "ssh \(Shell.quote(user + host))\(port)"
+    }
+
+    /// `ssh://user@host:port`, opened by Terminal (or whatever app handles ssh links).
+    var sshURL: URL? {
+        guard kind == .server, let host = value("Host"), !host.hasPrefix("-"),
+              host.range(of: #"^[A-Za-z0-9.:_\-]+$"#, options: .regularExpression) != nil else { return nil }
+        var c = URLComponents()
+        c.scheme = "ssh"
+        c.host = host.contains(":") ? "[\(host)]" : host
+        c.user = value("Benutzer")
+        c.port = value("Port").flatMap(Int.init).flatMap { $0 == 22 ? nil : $0 }
+        return c.url
+    }
+
+    // MARK: Expiry
+
+    enum Expiry: Equatable { case valid, soon(days: Int), expired }
+
+    /// Days before the expiry date from which an entry is flagged.
+    static let expiryWarningDays = 14
+
+    /// nil without an expiry date. The expiry day itself still counts as valid ("soon", 0 days).
+    func expiry(now: Date = Date(), calendar: Calendar = .current) -> Expiry? {
+        guard let expires else { return nil }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                           to: calendar.startOfDay(for: expires)).day ?? 0
+        if days < 0 { return .expired }
+        return days <= Self.expiryWarningDays ? .soon(days: days) : .valid
+    }
+
+    /// "Abgelaufen", "Läuft in 3 Tagen ab" … – only when it needs attention.
+    var expiryWarning: String? {
+        switch expiry() {
+        case .expired: t("Abgelaufen")
+        case .soon(0): t("Läuft heute ab")
+        case .soon(1): t("Läuft morgen ab")
+        case .soon(let days): t("Läuft in %d Tagen ab", days)
+        case .valid, nil: nil
+        }
     }
 
     var rowSubtitle: String {
@@ -111,18 +151,32 @@ struct Entry: Identifiable, Hashable, Codable {
     }
 
     func matches(_ query: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else { return true }
+        let words = query.split(whereSeparator: \.isWhitespace)
+        guard !words.isEmpty else { return true }
         let haystack = [title, subtitle, notes, kind.title, envName, service?.name ?? ""] + fields.filter { !$0.isSecret }.map(\.value)
-        return haystack.contains { $0.localizedCaseInsensitiveContains(q) }
+        // Every word has to appear somewhere, in any order: "test stripe" finds "Stripe (Test)".
+        return words.allSatisfy { w in haystack.contains { $0.localizedCaseInsensitiveContains(w) } }
     }
 }
 
 enum PasswordGenerator {
+    private static let classes = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "-_!@#%+="].map(Array.init)
+
+    /// Uniform picks from the system CSPRNG; contains at least one character of every class.
     static func generate(length: Int = 24) -> String {
-        let chars = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_!@#%+=")
-        var bytes = [UInt8](repeating: 0, count: length)
-        _ = SecRandomCopyBytes(kSecRandomDefault, length, &bytes)
-        return String(bytes.map { chars[Int($0) % chars.count] })
+        let all = classes.flatMap { $0 }
+        var rng = SystemRandomNumberGenerator()
+        while true {
+            let pw = (0..<max(length, classes.count)).map { _ in all.randomElement(using: &rng)! }
+            if classes.allSatisfy({ c in pw.contains(where: c.contains) }) { return String(pw) }
+        }
+    }
+}
+
+enum Shell {
+    /// Quotes a value for sh / zsh / bash; harmless values stay readable.
+    static func quote(_ s: String) -> String {
+        if s.range(of: #"^[A-Za-z0-9_@%+=:,./\-]+$"#, options: .regularExpression) == s.startIndex..<s.endIndex, !s.isEmpty { return s }
+        return "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 }

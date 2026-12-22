@@ -35,8 +35,8 @@ final class VaultDatabase {
         INSERT OR IGNORE INTO meta (key, value) VALUES ('schema', '1');
         CREATE TABLE IF NOT EXISTS icons (service TEXT PRIMARY KEY, png BLOB NOT NULL);
         """)
-        // v2: service + env var name
-        for column in ["service TEXT", "env TEXT NOT NULL DEFAULT ''"] {
+        // v2: service + env var name, v3: expiry date
+        for column in ["service TEXT", "env TEXT NOT NULL DEFAULT ''", "expires REAL"] {
             _ = sqlite3_exec(db, "ALTER TABLE entries ADD COLUMN \(column)", nil, nil, nil) // ignore "duplicate column"
         }
     }
@@ -68,7 +68,7 @@ final class VaultDatabase {
     }
 
     func fetchAll() throws -> [Entry] {
-        let stmt = try prepare("SELECT id, kind, title, subtitle, fields, notes, favorite, created, updated, service, env FROM entries")
+        let stmt = try prepare("SELECT id, kind, title, subtitle, fields, notes, favorite, created, updated, service, env, expires FROM entries")
         defer { sqlite3_finalize(stmt) }
         var result: [Entry] = []
         let decoder = JSONDecoder()
@@ -87,15 +87,17 @@ final class VaultDatabase {
                 created: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 7)),
                 updated: Date(timeIntervalSince1970: sqlite3_column_double(stmt, 8)),
                 serviceID: sqlite3_column_text(stmt, 9).map { String(cString: $0) },
-                envName: text(10)))
+                envName: text(10),
+                expires: sqlite3_column_type(stmt, 11) == SQLITE_NULL ? nil
+                    : Date(timeIntervalSince1970: sqlite3_column_double(stmt, 11))))
         }
         return result
     }
 
     func upsert(_ e: Entry) throws {
         let stmt = try prepare("""
-        INSERT OR REPLACE INTO entries (id, kind, title, subtitle, fields, notes, favorite, created, updated, service, env)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT OR REPLACE INTO entries (id, kind, title, subtitle, fields, notes, favorite, created, updated, service, env, expires)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """)
         defer { sqlite3_finalize(stmt) }
         let fieldsJSON = String(decoding: try JSONEncoder().encode(e.fields), as: UTF8.self)
@@ -110,6 +112,7 @@ final class VaultDatabase {
         sqlite3_bind_double(stmt, 9, e.updated.timeIntervalSince1970)
         if let s = e.serviceID { sqlite3_bind_text(stmt, 10, s, -1, Self.transient) } else { sqlite3_bind_null(stmt, 10) }
         sqlite3_bind_text(stmt, 11, e.envName, -1, Self.transient)
+        if let d = e.expires { sqlite3_bind_double(stmt, 12, d.timeIntervalSince1970) } else { sqlite3_bind_null(stmt, 12) }
         guard sqlite3_step(stmt) == SQLITE_DONE else { throw VaultError.database(lastError) }
     }
 

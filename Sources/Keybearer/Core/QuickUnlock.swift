@@ -12,12 +12,12 @@ enum QuickUnlock {
     private static let policy: LAPolicy = .deviceOwnerAuthenticationWithBiometricsOrCompanion
 
     static var isAvailable: Bool {
-        if VaultStore.isDemo { return false }
+        if VaultStore.isSandbox { return false }
         var error: NSError?
         return LAContext().canEvaluatePolicy(policy, error: &error)
     }
 
-    static var isEnabled: Bool { !VaultStore.isDemo && UserDefaults.standard.bool(forKey: defaultsKey) }
+    static var isEnabled: Bool { !VaultStore.isSandbox && UserDefaults.standard.bool(forKey: defaultsKey) }
 
     static func authenticate(reason: String) async throws {
         let ctx = LAContext()
@@ -27,6 +27,7 @@ enum QuickUnlock {
     }
 
     static func store(key: SymmetricKey) throws {
+        guard !VaultStore.isSandbox else { return }
         SecItemDelete(baseQuery as CFDictionary)
         var query = baseQuery
         query[kSecValueData as String] = key.rawData
@@ -50,6 +51,7 @@ enum QuickUnlock {
     }
 
     static func disable() {
+        guard !VaultStore.isSandbox else { return } // the item belongs to the real vault
         SecItemDelete(baseQuery as CFDictionary)
         UserDefaults.standard.set(false, forKey: defaultsKey)
     }

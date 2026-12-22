@@ -194,27 +194,35 @@ struct ServerAddress {
 
     init?(_ raw: String) {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        let hadSSH = s.hasPrefix("ssh ")
-        if hadSSH { s = String(s.dropFirst(4)).trimmingCharacters(in: .whitespaces) }
+        let isURL = s.hasPrefix("ssh://")
+        let hadSSH = isURL || s.hasPrefix("ssh ")
+        if hadSSH { s = String(s.dropFirst(isURL ? 6 : 4)).trimmingCharacters(in: .whitespaces) }
+        if isURL, s.hasSuffix("/") { s.removeLast() }
         var port: String?
-        if let r = s.range(of: #"\s+-p\s*(\d{1,5})"#, options: .regularExpression) {
-            port = s[r].components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        // Options may come before or after the host: `ssh -p 2222 user@host`, `user@host -p 2222`.
+        if let r = s.range(of: #"(^|\s)-p\s*\d{1,5}(?=\s|$)"#, options: .regularExpression) {
+            port = s[r].filter(\.isNumber)
             s.removeSubrange(r)
         }
+        if let r = s.range(of: #"(^|\s)-i\s*\S+(?=\s|$)"#, options: .regularExpression) { s.removeSubrange(r) }
         s = s.trimmingCharacters(in: .whitespaces)
         guard !s.contains(" ") else { return nil }
         var user: String?
         if let at = s.firstIndex(of: "@") {
             user = String(s[..<at])
             s = String(s[s.index(after: at)...])
+            // Rules out URLs with credentials such as postgres://user:pass@host.
+            guard user?.range(of: #"^[A-Za-z0-9._\-]+$"#, options: .regularExpression) != nil else { return nil }
         }
         if port == nil, let colon = s.lastIndex(of: ":"), s.filter({ $0 == ":" }).count == 1,
            let p = Int(s[s.index(after: colon)...]), p > 0, p < 65536 {
             port = String(p)
             s = String(s[..<colon])
         }
-        let isIP = s.range(of: #"^\d{1,3}(\.\d{1,3}){3}$"#, options: .regularExpression) != nil
-        let isHost = s.range(of: #"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$"#, options: .regularExpression) != nil
+        if let port, !(1...65535).contains(Int(port) ?? 0) { return nil }
+        let fourNumbers = s.range(of: #"^\d{1,3}(\.\d{1,3}){3}$"#, options: .regularExpression) != nil
+        let isIP = fourNumbers && s.split(separator: ".").allSatisfy { (Int($0) ?? 256) <= 255 }
+        let isHost = !fourNumbers && s.range(of: #"^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$"#, options: .regularExpression) != nil
         // A bare word is far more likely a key than a server → require ssh, user@ or an IP.
         guard (isIP || isHost), hadSSH || user != nil || isIP else { return nil }
         self.user = user

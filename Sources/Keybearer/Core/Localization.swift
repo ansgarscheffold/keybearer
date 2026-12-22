@@ -218,6 +218,35 @@ final class Loc {
         ".env-Datei auswählen": "Choose .env file", "Ordner durchsuchen": "Search folder",
         "Durchsuchen": "Search", "Importiert aus %@ (Zeile %d)": "Imported from %@ (line %d)", "%d Keys importiert": "%d keys imported",
 
+        // .env export
+        "Keys als .env exportieren …": "Export Keys as .env …", "Keys als .env exportieren": "Export keys as .env",
+        "Wähle die Keys, die ein Projekt braucht.": "Choose the keys a project needs.",
+        "Als .env sichern …": "Save as .env …", "%d Keys exportiert": "%d keys exported",
+        "%d Keys kopieren": "Copy %d keys",
+        "Doppelte Variable: %@": "Duplicate variable: %@",
+        "Kein Eintrag hat einen Variablennamen. Trage ihn beim Bearbeiten ein, z. B. OPENAI_API_KEY.": "No entry has a variable name. Add one while editing, e.g. OPENAI_API_KEY.",
+        "Die Datei enthält die Keys im Klartext. Nicht in Git einchecken.": "The file contains the keys in plain text. Do not commit it to Git.",
+        ".env-Zeilen": ".env lines",
+
+        // Encrypted backup
+        "Sicherung": "Backup", "Verschlüsselte Sicherung speichern …": "Save Encrypted Backup …",
+        "Aus verschlüsselter Sicherung importieren …": "Import from Encrypted Backup …",
+        "Aus verschlüsselter Sicherung wiederherstellen …": "Restore from encrypted backup …",
+        "Verschlüsselt mit deinem aktuellen Master-Passwort.": "Encrypted with your current master password.",
+        "Verschlüsselte Sicherung gespeichert": "Encrypted backup saved",
+        "Verschlüsselte Sicherung wählen": "Choose encrypted backup", "Wähle eine .keybearer-Datei.": "Choose a .keybearer file.",
+        "Passwort der Sicherung": "Backup password",
+        "Das Master-Passwort, das beim Erstellen der Sicherung galt.": "The master password that was in use when the backup was made.",
+        "Tresor-Datei war beschädigt – letzte Sicherung wurde geladen": "Vault file was damaged – the last backup was loaded",
+        "Änderung konnte nicht gespeichert werden": "The change could not be saved",
+
+        // Expiry, SSH, duplicates
+        "Läuft ab am": "Expires on", "Keybearer warnt %d Tage vorher.": "Keybearer warns %d days ahead.",
+        "Gültig bis %@": "Valid until %@", "Abgelaufen": "Expired", "Läuft heute ab": "Expires today",
+        "Läuft morgen ab": "Expires tomorrow", "Läuft in %d Tagen ab": "Expires in %d days",
+        "SSH-Verbindung öffnen": "Open SSH Connection", "Verbinden": "Connect", "Duplizieren …": "Duplicate …",
+        "Dieser Key ist schon im Tresor: %@": "This key is already in the vault: %@",
+
         // About
         "Keybearer ist kostenlos und Open Source. Wenn es dir Zeit spart, freue ich mich über einen Kaffee.": "Keybearer is free and open source. If it saves you time, a coffee is much appreciated.",
         "Spendier mir einen Kaffee": "Buy me a coffee", "Spendier mir einen Kaffee …": "Buy me a coffee …",

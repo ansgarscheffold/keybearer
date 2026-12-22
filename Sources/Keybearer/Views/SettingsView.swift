@@ -91,12 +91,26 @@ struct SettingsView: View {
             .tabItem { Label(t("Sicherheit"), systemImage: "lock.shield") }
 
             Form {
+                Section(t("Sicherung")) {
+                    Button(t("Verschlüsselte Sicherung speichern …")) { state.exportBackup() }
+                        .disabled(!state.isUnlocked)
+                    Button(t("Aus verschlüsselter Sicherung importieren …")) { state.importBackup() }
+                        .disabled(!state.isUnlocked)
+                }
+
                 Section(t("Daten")) {
                     Button(t("Keys aus .env importieren …")) {
                         NSApp.keyWindow?.close()
                         openWindow(id: "main")
                         NSApp.activate()
                         state.envImportOpen = true
+                    }
+                    .disabled(!state.isUnlocked)
+                    Button(t("Keys als .env exportieren …")) {
+                        NSApp.keyWindow?.close()
+                        openWindow(id: "main")
+                        NSApp.activate()
+                        state.envExportOpen = true
                     }
                     .disabled(!state.isUnlocked)
                     Button(t("Als JSON exportieren (Klartext) …")) { state.exportJSON() }
@@ -129,7 +143,8 @@ struct SettingsView: View {
             .formStyle(.grouped)
             .tabItem { Label(t("Daten"), systemImage: "externaldrive") }
         }
-        .frame(width: 520, height: 470)
+        .frame(width: 520, height: 520)
+        .toastOverlay()
         .sheet(isPresented: $changingPassword) { ChangePasswordView() }
         .alert(t("Tresor löschen und neu aufsetzen?"), isPresented: $confirmingReset) {
             Button(t("Tresor löschen"), role: .destructive) { state.resetVault() }

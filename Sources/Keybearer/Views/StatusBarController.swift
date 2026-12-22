@@ -68,13 +68,18 @@ final class StatusBarController: NSObject, NSMenuDelegate, NSSearchFieldDelegate
     func menuWillOpen(_ menu: NSMenu) {
         searchField.stringValue = ""
         searchField.placeholderString = t("Suchen")
+        if state?.isUnlocked == true { state?.noteActivity() }
         rebuild()
         if state?.isUnlocked == true {
             DispatchQueue.main.async { [weak self] in self?.focusSearchField() }
         }
     }
 
+    /// Don't keep decrypted entries around longer than the menu is open.
+    func menuDidClose(_ menu: NSMenu) { results = [] }
+
     func controlTextDidChange(_ obj: Notification) {
+        state?.noteActivity()
         rebuild(keepSearchField: true)
         focusSearchField()
     }
@@ -206,7 +211,7 @@ final class StatusBarController: NSObject, NSMenuDelegate, NSSearchFieldDelegate
         let item = NSMenuItem(title: entry.title, action: #selector(copyEntry(_:)), keyEquivalent: "")
         item.target = self
         item.representedObject = entry.id
-        item.subtitle = entry.rowSubtitle
+        item.subtitle = entry.expiryWarning.map { "⚠︎ \($0) · \(entry.rowSubtitle)" } ?? entry.rowSubtitle
         item.image = icon(for: entry)
         item.isEnabled = copyLabel != nil
         if let copyLabel { item.toolTip = t("%@ kopieren", copyLabel) }
@@ -326,8 +331,7 @@ final class StatusBarController: NSObject, NSMenuDelegate, NSSearchFieldDelegate
     }
 
     private func copy(_ entry: Entry) {
-        state?.quickCopy(entry)
-        flashCopied()
+        if state?.quickCopy(entry) == true { flashCopied() }
     }
 
     /// Brief checkmark in the menu bar as copy feedback.
@@ -350,6 +354,12 @@ final class StatusBarController: NSObject, NSMenuDelegate, NSSearchFieldDelegate
     @objc private func openMain() {
         NSApp.activate()
         openWindow?(id: "main")
+    }
+
+    /// Menu commands stay available without a window; their sheets need one.
+    func showMainIfClosed() {
+        let open = NSApp?.windows.contains { $0.identifier?.rawValue.hasPrefix("main") == true && $0.isVisible } ?? true
+        if !open { openMain() }
     }
 
     @objc private func lockVault() { state?.lock() }

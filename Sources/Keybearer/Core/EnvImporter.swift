@@ -74,7 +74,7 @@ enum EnvImporter {
     /// Parses dotenv syntax: `KEY=value`, `export KEY=value`, quotes, inline comments and
     /// multi-line double-quoted values (e.g. private keys). `${VAR}` references are kept as text.
     static func parse(_ text: String) -> [Variable] {
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let lines = normalized(text).components(separatedBy: "\n")
         var result: [Variable] = []
         var i = 0
         while i < lines.count {
@@ -92,15 +92,21 @@ enum EnvImporter {
             if let quote = raw.first, quote == "\"" || quote == "'" || quote == "`" {
                 raw.removeFirst()
                 // Value may continue on following lines until the closing quote.
-                while !hasClosing(quote, in: raw), i < lines.count {
-                    raw += "\n" + lines[i]
-                    i += 1
+                var joined = raw
+                var next = i
+                while closingIndex(quote, in: joined) == nil, next < lines.count {
+                    joined += "\n" + lines[next]
+                    next += 1
                 }
-                if let end = closingIndex(quote, in: raw) { raw = String(raw[..<end]) }
-                value = raw
-                if quote == "\"" {
-                    value = value.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\\"", with: "\"")
+                if let end = closingIndex(quote, in: joined) {
+                    value = String(joined[..<end])
+                    i = next
+                } else {
+                    value = raw // never closed: keep this line only instead of swallowing the rest of the file
                 }
+                if quote == "\"" { value = unescape(value) }
+            } else if raw == "#" || raw.hasPrefix("# ") {
+                value = "" // `KEY= # comment`
             } else {
                 if let hash = raw.range(of: " #") ?? raw.range(of: "\t#") { raw = String(raw[..<hash.lowerBound]) }
                 value = raw.trimmingCharacters(in: .whitespaces)
@@ -115,7 +121,7 @@ enum EnvImporter {
     /// variable names (e.g. "OpenAI Key") become `OPENAI_KEY`; bare keys are named after the
     /// detected service (`OPENAI_API_KEY`) or `KEY_1`, `KEY_2` …
     static func parseFreeText(_ text: String) -> [Variable] {
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: .newlines)
+        let lines = normalized(text).components(separatedBy: .newlines)
         var result: [Variable] = []
         var unnamed = 0
         func unquote(_ s: String) -> String {
@@ -138,6 +144,8 @@ enum EnvImporter {
                 if c == "=" { sep = idx; break }
                 if c == ":", !line[line.index(after: idx)...].hasPrefix("//") { sep = idx; break }
             }
+            // "abc123==" is a bare base64 key, not a variable with the value "=".
+            if let s = sep, line[s...].allSatisfy({ $0 == "=" }) { sep = nil }
             if let sep, line.distance(from: line.startIndex, to: sep) <= 60,
                !line[..<sep].trimmingCharacters(in: .whitespaces).isEmpty {
                 name = line[..<sep].trimmingCharacters(in: .whitespaces)
@@ -177,7 +185,51 @@ enum EnvImporter {
         return nil
     }
 
-    private static func hasClosing(_ quote: Character, in s: String) -> Bool { closingIndex(quote, in: s) != nil }
+    /// Drops a byte order mark and Windows line endings.
+    private static func normalized(_ text: String) -> String {
+        let t = text.replacingOccurrences(of: "\r\n", with: "\n")
+        return t.unicodeScalars.first == "\u{FEFF}" ? String(String.UnicodeScalarView(t.unicodeScalars.dropFirst())) : t
+    }
+
+    /// Resolves the escapes of a double-quoted value in one pass; unknown ones stay as written.
+    private static func unescape(_ s: String) -> String {
+        guard s.contains("\\") else { return s }
+        var out = ""
+        var escaped = false
+        for c in s {
+            if escaped {
+                switch c {
+                case "n": out.append("\n")
+                case "\"", "\\", "$", "`": out.append(c)
+                default: out.append("\\"); out.append(c)
+                }
+                escaped = false
+            } else if c == "\\" {
+                escaped = true
+            } else {
+                out.append(c)
+            }
+        }
+        if escaped { out.append("\\") }
+        return out
+    }
+
+    /// Splits a pasted `NAME=value` line. Returns nil for bare keys, including base64 ones ending in "=".
+    static func assignment(_ raw: String) -> (name: String, value: String)? {
+        guard let eq = raw.firstIndex(of: "="),
+              raw[..<eq].range(of: #"^[A-Za-z_][A-Za-z0-9_]*$"#, options: .regularExpression) != nil,
+              !raw[eq...].allSatisfy({ $0 == "=" }) else { return nil }
+        let value = raw[raw.index(after: eq)...].trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
+        return (String(raw[..<eq]), value)
+    }
+
+    /// Several keys at once (a pasted .env or a list of keys) → belongs into the import, not the single-key form.
+    static func looksLikeKeyList(_ text: String) -> Bool {
+        guard text.contains("\n") else { return false }
+        if parse(text).count >= 2 { return true }
+        guard !text.contains("-----BEGIN") else { return false }
+        return parseFreeText(text).filter { ServiceCatalog.hasKnownFormat($0.value) }.count >= 2
+    }
 
     // MARK: Classification
 

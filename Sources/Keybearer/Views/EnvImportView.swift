@@ -59,6 +59,12 @@ struct EnvImportView: View {
         .frame(width: 900, height: 620)
         .onDisappear { scanTask?.cancel() }
         .task {
+            if let text = state.envImportText { // several keys pasted with ⌘V
+                state.envImportText = nil
+                pastedText = text
+                loadPasted()
+                return
+            }
             if VaultStore.isDemo, let dir = ProcessInfo.processInfo.environment["KEYBEARER_DEMO_ENV_DIR"] {
                 startScan(URL(fileURLWithPath: dir))
             }
@@ -320,7 +326,7 @@ struct EnvImportView: View {
                 } else {
                     List {
                         ForEach(rows, id: \.self) { i in
-                            row($candidates[i], ctx)
+                            if candidates.indices.contains(i) { row(binding(at: i), ctx) }
                         }
                     }
                     .listStyle(.inset)
@@ -329,6 +335,14 @@ struct EnvImportView: View {
         } else {
             emptyState(t("Wähle links eine Datei."))
         }
+    }
+
+    /// Index-safe: a focused text field may still read its binding after "New search" emptied the list.
+    private func binding(at i: Int) -> Binding<Candidate> {
+        let current = candidates[i]
+        return Binding(
+            get: { candidates.indices.contains(i) && candidates[i].id == current.id ? candidates[i] : current },
+            set: { if candidates.indices.contains(i), candidates[i].id == current.id { candidates[i] = $0 } })
     }
 
     private func emptyState(_ text: String) -> some View {
@@ -505,16 +519,12 @@ struct EnvImportView: View {
     }
 
     private func setAll(_ on: Bool) {
+        // Off by default: already in the vault, or a later copy of a value seen in an earlier file.
+        var seen = Set(state.entries.flatMap { $0.fields.filter(\.isSecret).map(\.value) })
         for i in candidates.indices {
-            candidates[i].include = on && candidates[i].likelySecret && !isDefaultOff(i)
+            let isNew = seen.insert(candidates[i].value).inserted
+            candidates[i].include = on && candidates[i].likelySecret && isNew
         }
-    }
-
-    /// Already in the vault, or a later copy of a value seen in an earlier file.
-    private func isDefaultOff(_ i: Int) -> Bool {
-        let v = candidates[i].value
-        if state.entries.contains(where: { $0.fields.contains { $0.isSecret && $0.value == v } }) { return true }
-        return candidates[..<i].contains { $0.value == v }
     }
 
     private func masked(_ v: String) -> String {
@@ -571,14 +581,16 @@ struct EnvImportView: View {
         scanPath = ""
         phase = .scanning
         scanTask = Task {
-            let found = await Task.detached(priority: .userInitiated) {
+            let scan = Task.detached(priority: .userInitiated) {
                 EnvImporter.scan(root) { count, path in
                     Task { @MainActor in
                         scannedFolders = count
                         if !path.isEmpty { scanPath = path }
                     }
                 }
-            }.value
+            }
+            // A detached task doesn't inherit the cancellation: without this "Stop search" would do nothing.
+            let found = await withTaskCancellationHandler { await scan.value } onCancel: { scan.cancel() }
             guard !Task.isCancelled else { phase = .start; return }
             load(found)
         }
@@ -629,13 +641,18 @@ struct EnvImportView: View {
         var taken = ctx.vaultTitles
         var created: [Entry] = []
         var replaced: [Entry] = []
+        var replacedIDs: Set<UUID> = []
         for value in order {
             guard let group = groups[value], let c = group.first else { continue }
             let sources = group.map { Self.isPasted($0.file) ? t("Aus eingefügtem Text importiert") : t("Importiert aus %@ (Zeile %d)", $0.file.path(percentEncoded: false), $0.variable.line) }
                 .joined(separator: "\n")
+            // Two different values can't replace the same entry; the second one becomes a new entry.
             if c.resolution == .replace, var existing = ctx.byEnv[c.envName.uppercased()],
-               let idx = existing.fields.firstIndex(where: { $0.isSecret }) {
+               let secretID = existing.primarySecret?.id,
+               let idx = existing.fields.firstIndex(where: { $0.id == secretID }),
+               replacedIDs.insert(existing.id).inserted {
                 existing.fields[idx].value = value
+                existing.expires = nil // belonged to the old key
                 existing.updated = Date()
                 existing.notes = [existing.notes, sources].filter { !$0.isEmpty }.joined(separator: "\n")
                 replaced.append(existing)

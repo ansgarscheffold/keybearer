@@ -35,7 +35,10 @@ Opening a password manager, searching for the provider and copying the key – f
 - **200+ services built in** – Anthropic, OpenAI, Stripe, GitHub, Cloudflare, Hugging Face, Groq, Mollie, Brevo, Firecrawl and many more, with docs and “manage keys” links. All logos ship with the app.
 - **Servers, too** – paste `ssh root@host -p 22` and host, user and port are split up.
 - **Import from `.env` files** – pick a file, a project folder or scan your home folder. Every file and every variable is listed with the detected service; you choose what to keep and can rename it first. Runs fully offline and never changes your files.
-- **Terminal-ready** – copy any key as `export OPENAI_API_KEY=…`.
+- **Export to `.env`** – tick the keys a project needs and copy them as `.env` lines or save the file.
+- **Expiry dates** – give a token an expiry date and Keybearer warns you 14 days ahead, in the list and in the menu bar.
+- **Encrypted backups** – save a copy of the vault, merge it into another one or use it to move to a new Mac.
+- **Terminal-ready** – copy any key as `export OPENAI_API_KEY=…` (safely quoted) or open an SSH connection with one click.
 - **Touch ID**, auto-lock, clipboard clearing, German & English, import from [Hatch](https://hatch.ansgarscheffold.com).
 - **Native and tiny** – SwiftUI + AppKit, no Electron, no third-party dependencies.
 
@@ -50,12 +53,12 @@ Opening a password manager, searching for the provider and copying the key – f
 | | |
 |---|---|
 | **Network** | **100% offline.** Keybearer makes no network requests. The only exception is an opt-in setting (off by default) that fetches missing logos from the service’s own website – never with your keys. |
-| **Storage** | One file: `~/Library/Application Support/Keybearer/vault.keybearer` (mode `0600`), plus a `.bak` of the previous version. |
+| **Storage** | One file: `~/Library/Application Support/Keybearer/vault.keybearer` (mode `0600`), plus a `.bak` of the previous version, which takes over automatically if the file is ever damaged. |
 | **Encryption** | AES-256-GCM over the whole vault. The file header is authenticated, so tampering is detected. |
 | **Master key** | PBKDF2-HMAC-SHA256, 1,000,000 rounds, random 16-byte salt. The master password itself is never stored. |
 | **Database** | SQLite lives only in memory (`sqlite3_deserialize` / `sqlite3_serialize`). There is no plain text on disk. |
 | **Touch ID** | Optional. The derived key is kept in the macOS keychain and released only after Touch ID / Apple Watch. |
-| **Hygiene** | Auto-lock on idle, sleep and screen lock. Copied secrets are marked as concealed and cleared from the clipboard. |
+| **Hygiene** | Auto-lock on idle, sleep and screen lock. Copied secrets are marked as concealed, kept off Universal Clipboard and cleared from the clipboard, also on quit. |
 
 If you forget your master password, the vault cannot be recovered. That is the point.
 
@@ -72,6 +75,7 @@ No Xcode needed – only the Command Line Tools (`xcode-select --install`), macO
 ```bash
 ./build.sh            # → build/Keybearer.app
 ./build.sh install    # also copies it to /Applications
+./build.sh test       # runs the unit tests
 ```
 
 The service catalog lives in [`Scripts/services.txt`](Scripts/services.txt). After editing it, regenerate the Swift data file (and download logos) with:
@@ -87,6 +91,9 @@ python3 Scripts/gen_catalog.py path/to/simple-icons.json --download
 | <kbd>⌘N</kbd> / <kbd>⇧⌘N</kbd> | New API key (paste-first) / new server |
 | <kbd>⇧⌘C</kbd> | Copy the selected entry’s secret |
 | <kbd>⌘E</kbd> | Edit |
+| <kbd>⌘F</kbd> | Search |
+| <kbd>⇧⌘T</kbd> | Open an SSH connection to the selected server |
+| <kbd>⇧⌘I</kbd> / <kbd>⇧⌘E</kbd> | Import / export `.env` |
 | <kbd>⌘L</kbd> | Lock |
 
 ## Deutsch

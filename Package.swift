@@ -10,6 +10,12 @@ let package = Package(
             path: "Sources/Keybearer",
             swiftSettings: [.swiftLanguageMode(.v5)],
             linkerSettings: [.linkedLibrary("sqlite3")]
-        )
+        ),
+        .testTarget(
+            name: "KeybearerTests",
+            dependencies: ["Keybearer"],
+            path: "Tests/KeybearerTests",
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
     ]
 )

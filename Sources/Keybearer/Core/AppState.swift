@@ -1,6 +1,7 @@
 import SwiftUI
 import CryptoKit
 import AppKit
+import UniformTypeIdentifiers
 
 @MainActor
 @Observable
@@ -14,9 +15,14 @@ final class AppState {
     var selection: Entry.ID?
     var editing: Entry?
     var toast: String?
+    var toastIsError = false
     var pendingDelete: Entry?
     var quickAdd: QuickAddRequest?
     var envImportOpen = false
+    var envImportText: String?
+    var envExportOpen = false
+    /// Counted up by ⌘F; the main view then focuses its search field.
+    var searchFocusRequests = 0
     var favicons: [String: NSImage] = ServiceCatalog.bundledFavicons
 
     var fetchFavicons: Bool = UserDefaults.standard.bool(forKey: "fetchFavicons") {
@@ -62,6 +68,14 @@ final class AppState {
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var monitors: [Any] = []
+    /// A failed save must not go unnoticed behind a sheet, hence an alert. Replaced in the tests.
+    @ObservationIgnored var onSaveError: (Error) -> Void = { error in
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = t("Änderung konnte nicht gespeichert werden")
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+    }
 
     init() {
         phase = VaultStore.exists ? .locked : .onboarding
@@ -115,18 +129,37 @@ final class AppState {
     }
 
     func unlock(password: String) async throws {
-        let file = try VaultStore.read()
-        let header = try VaultHeader(parsing: file)
+        // A damaged or missing vault file has no usable header; the backup carries the same salt.
+        let header: VaultHeader
+        do { header = try VaultHeader(parsing: try VaultStore.read()) }
+        catch {
+            guard let backup = try? Data(contentsOf: VaultStore.backupURL),
+                  let h = try? VaultHeader(parsing: backup) else { throw error }
+            header = h
+        }
         let key = try await Task.detached(priority: .userInitiated) {
             try VaultCrypto.deriveKey(password: password, salt: header.salt, iterations: header.iterations)
         }.value
-        try open(file: file, key: key)
+        try openStored(key: key)
     }
 
     func unlockWithQuickUnlock() async throws {
         try await QuickUnlock.authenticate(reason: t("den Tresor zu entsperren"))
-        let key = try QuickUnlock.loadKey()
-        try open(file: try VaultStore.read(), key: key)
+        try openStored(key: try QuickUnlock.loadKey())
+    }
+
+    /// Opens the vault file. If it is damaged or missing but the key fits the automatic backup,
+    /// the backup takes over (a wrong password fits neither, so this cannot hide a typo).
+    private func openStored(key: SymmetricKey) throws {
+        do {
+            try open(file: try VaultStore.read(), key: key)
+        } catch {
+            guard let backup = try? Data(contentsOf: VaultStore.backupURL),
+                  (try? VaultCrypto.open(backup, key: key)) != nil else { throw error }
+            try VaultStore.restoreBackup(backup)
+            try open(file: backup, key: key)
+            show(t("Tresor-Datei war beschädigt – letzte Sicherung wurde geladen"), error: true)
+        }
     }
 
     private func open(file: Data, key: SymmetricKey) throws {
@@ -146,6 +179,9 @@ final class AppState {
     func lock() {
         guard phase == .unlocked else { return }
         editing = nil
+        pendingDelete = nil
+        envImportText = nil
+        envExportOpen = false
         db?.close()
         db = nil
         key = nil
@@ -168,21 +204,50 @@ final class AppState {
 
     func newEntry(_ kind: EntryKind) {
         guard isUnlocked else { return }
+        StatusBarController.shared.showMainIfClosed()
         if kind == .apiKey { startQuickAdd(); return }
         editing = .new(kind)
     }
 
     func isNew(_ entry: Entry) -> Bool { !entries.contains { $0.id == entry.id } }
 
-    func save(_ entry: Entry) {
+    /// Opens the editor with a copy; nothing is stored until it is saved.
+    func duplicate(_ entry: Entry) {
+        var e = entry
+        e.id = UUID()
+        e.fields = e.fields.map { EntryField(label: $0.label, value: $0.value, isSecret: $0.isSecret) }
+        e.title = freeTitle(entry.title)
+        e.created = Date()
+        e.updated = Date()
+        e.favorite = false
+        editing = e
+    }
+
+    /// "Stripe" → "Stripe 2" if the name is taken.
+    func freeTitle(_ base: String) -> String {
+        let taken = Set(entries.map { $0.title.lowercased() })
+        guard taken.contains(base.lowercased()) else { return base }
+        var n = 2
+        while taken.contains("\(base) \(n)".lowercased()) { n += 1 }
+        return "\(base) \(n)"
+    }
+
+    /// Entry that already holds this secret.
+    func entry(withSecret value: String) -> Entry? {
+        guard !value.isEmpty else { return nil }
+        return entries.first { $0.fields.contains { $0.isSecret && $0.value == value } }
+    }
+
+    /// False if the vault file could not be written; the entry is then unchanged.
+    @discardableResult
+    func save(_ entry: Entry) -> Bool {
         var e = entry
         e.title = e.title.trimmingCharacters(in: .whitespacesAndNewlines)
         e.updated = Date()
-        mutate {
-            try $0.upsert(e)
-        }
+        guard mutate({ try $0.upsert(e) }) else { return false }
         selection = e.id
         refreshFavicons()
+        return true
     }
 
     // MARK: Import
@@ -197,32 +262,25 @@ final class AppState {
         do {
             var passphrase: String?
             if HatchImporter.isEncrypted(data) {
-                let alert = NSAlert()
-                alert.messageText = t("Export-Passwort")
-                alert.informativeText = t("Diese Hatch-Datei ist mit einem Passwort geschützt.")
-                let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
-                alert.accessoryView = field
-                alert.addButton(withTitle: t("Importieren"))
-                alert.addButton(withTitle: t("Abbrechen"))
-                alert.window.initialFirstResponder = field
-                guard alert.runModal() == .alertFirstButtonReturn else { return }
-                passphrase = field.stringValue
+                passphrase = askPassword(title: t("Export-Passwort"),
+                                         text: t("Diese Hatch-Datei ist mit einem Passwort geschützt."))
+                guard passphrase != nil else { return }
             }
             let servers = try HatchImporter.parse(data, passphrase: passphrase)
             let (new, skipped) = HatchImporter.entries(from: servers, existing: entries)
-            mutate { db in for e in new { try db.upsert(e) } }
+            guard mutate({ db in for e in new { try db.upsert(e) } }) else { return }
             var msg = t("%d Server importiert", new.count)
             if skipped > 0 { msg += " · " + t("%d bereits vorhanden", skipped) }
             show(msg)
         } catch {
-            show(error.localizedDescription)
+            show(error.localizedDescription, error: true)
         }
     }
 
     /// Adds entries reviewed in the .env import.
     func importEntries(_ new: [Entry], replaced: [Entry] = []) {
         guard isUnlocked, !(new.isEmpty && replaced.isEmpty) else { return }
-        mutate { db in for e in new + replaced { try db.upsert(e) } }
+        guard mutate({ db in for e in new + replaced { try db.upsert(e) } }) else { return }
         refreshFavicons()
         var msg = t("%d Keys importiert", new.count)
         if !replaced.isEmpty { msg += " · " + t("%d aktualisiert", replaced.count) }
@@ -257,14 +315,15 @@ final class AppState {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "keybearer-export.json"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        // The vault may have locked itself while the panel was open → never write an empty export.
+        guard panel.runModal() == .OK, let url = panel.url, isUnlocked else { return }
         do {
             let data = try Self.jsonEncoder().encode(Backup(exported: Date(), entries: entries))
             try data.write(to: url, options: .atomic)
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             show(t("%d Einträge exportiert", entries.count))
         } catch {
-            show(error.localizedDescription)
+            show(error.localizedDescription, error: true)
         }
     }
 
@@ -277,16 +336,137 @@ final class AppState {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         guard let backup = try? decoder.decode(Backup.self, from: data) else {
-            show(t("Datei ist kein Keybearer-Export.")); return
+            show(t("Datei ist kein Keybearer-Export."), error: true); return
         }
+        merge(backup.entries)
+    }
+
+    /// Adds entries that are not in the vault yet; existing ones are never overwritten.
+    private func merge(_ list: [Entry]) {
         let known = Set(entries.map(\.id))
-        let new = backup.entries.filter { !known.contains($0.id) }
-        mutate { db in for e in new { try db.upsert(e) } }
+        let new = list.filter { !known.contains($0.id) }
+        guard mutate({ db in for e in new { try db.upsert(e) } }) else { return }
         refreshFavicons()
         var msg = t("%d Einträge importiert", new.count)
-        let skipped = backup.entries.count - new.count
+        let skipped = list.count - new.count
         if skipped > 0 { msg += " · " + t("%d bereits vorhanden", skipped) }
         show(msg)
+    }
+
+    // MARK: Encrypted backup
+
+    static let backupType = UTType(filenameExtension: "keybearer") ?? .data
+
+    /// Saves a copy of the encrypted vault file. It opens with the current master password.
+    func exportBackup() {
+        guard isUnlocked else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [Self.backupType]
+        panel.nameFieldStringValue = "Keybearer \(Date().formatted(.iso8601.year().month().day())).keybearer"
+        panel.message = t("Verschlüsselt mit deinem aktuellen Master-Passwort.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try writeBackup(to: url)
+            show(t("Verschlüsselte Sicherung gespeichert"))
+        } catch {
+            show(error.localizedDescription, error: true)
+        }
+    }
+
+    func writeBackup(to url: URL) throws {
+        let data = try VaultStore.read()
+        _ = try VaultHeader(parsing: data)
+        try data.write(to: url, options: .atomic)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+
+    /// Adds the missing entries of an encrypted backup to the open vault.
+    func importBackup() {
+        guard isUnlocked, let data = pickBackup() else { return }
+        // Same master password as now → no need to ask for it.
+        if let key, let list = try? Self.entries(inBackup: data, key: key) { merge(list); return }
+        guard let password = askPassword(title: t("Passwort der Sicherung"),
+                                         text: t("Das Master-Passwort, das beim Erstellen der Sicherung galt.")) else { return }
+        Task {
+            do { try await mergeBackup(data, password: password) }
+            catch { show(error.localizedDescription, error: true) }
+        }
+    }
+
+    func mergeBackup(_ data: Data, password: String) async throws {
+        let header = try VaultHeader(parsing: data)
+        let key = try await Task.detached(priority: .userInitiated) {
+            try VaultCrypto.deriveKey(password: password, salt: header.salt, iterations: header.iterations)
+        }.value
+        let list = try Self.entries(inBackup: data, key: key)
+        guard isUnlocked else { throw VaultError.notUnlocked }
+        merge(list)
+    }
+
+    private static func entries(inBackup data: Data, key: SymmetricKey) throws -> [Entry] {
+        try VaultDatabase(serialized: try VaultCrypto.open(data, key: key)).fetchAll()
+    }
+
+    /// First launch on a new Mac: use an existing backup as the vault, then unlock it with its password.
+    func restoreFromBackup() {
+        guard phase == .onboarding, let data = pickBackup() else { return }
+        do { try adoptBackup(data) } catch { show(error.localizedDescription, error: true) }
+    }
+
+    func adoptBackup(_ data: Data) throws {
+        guard phase == .onboarding, !VaultStore.exists else { return }
+        _ = try VaultHeader(parsing: data)
+        try VaultStore.write(data)
+        phase = .locked
+    }
+
+    private func pickBackup() -> Data? {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [Self.backupType]
+        panel.title = t("Verschlüsselte Sicherung wählen")
+        panel.message = t("Wähle eine .keybearer-Datei.")
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        do {
+            let data = try Data(contentsOf: url)
+            _ = try VaultHeader(parsing: data)
+            return data
+        } catch {
+            show(error.localizedDescription, error: true)
+            return nil
+        }
+    }
+
+    private func askPassword(title: String, text: String) -> String? {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        alert.accessoryView = field
+        alert.addButton(withTitle: t("Importieren"))
+        alert.addButton(withTitle: t("Abbrechen"))
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        return field.stringValue
+    }
+
+    // MARK: .env export
+
+    func saveEnvFile(_ list: [Entry]) -> Bool {
+        let text = EnvExporter.render(list) // before the panel: the vault may lock while it is open
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = ".env"
+        panel.showsHiddenFiles = true
+        panel.message = t("Die Datei enthält die Keys im Klartext. Nicht in Git einchecken.")
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
+        do {
+            try Data(text.utf8).write(to: url, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            show(t("%d Keys exportiert", list.count))
+            return true
+        } catch {
+            show(error.localizedDescription, error: true)
+            return false
+        }
     }
 
     // MARK: Reset
@@ -306,7 +486,13 @@ final class AppState {
 
     func startQuickAdd(prefill: String? = nil) {
         guard isUnlocked else { return }
+        StatusBarController.shared.showMainIfClosed()
         editing = nil
+        if let prefill, EnvImporter.looksLikeKeyList(prefill) {
+            envImportText = prefill
+            envImportOpen = true
+            return
+        }
         quickAdd = QuickAddRequest(text: prefill ?? clipboardCandidate() ?? "")
     }
 
@@ -338,12 +524,12 @@ final class AppState {
     }
 
     func delete(_ entry: Entry) {
-        mutate { try $0.delete(id: entry.id) }
+        guard mutate({ try $0.delete(id: entry.id) }) else { return }
         if selection == entry.id { selection = nil }
     }
 
     func deleteAll() {
-        mutate { try $0.deleteAll() }
+        guard mutate({ try $0.deleteAll() }) else { return }
         selection = nil
     }
 
@@ -353,14 +539,25 @@ final class AppState {
         mutate { try $0.upsert(e) }
     }
 
-    private func mutate(_ change: (VaultDatabase) throws -> Void) {
-        guard let db else { return }
+    /// Applies a change and writes the vault. If either fails, the in-memory database goes back
+    /// to its previous state, so the app never shows or later saves something half-done.
+    @discardableResult
+    private func mutate(_ change: (VaultDatabase) throws -> Void) -> Bool {
         do {
-            try change(db)
-            try persist()
+            guard let db else { throw VaultError.notUnlocked }
+            let snapshot = try db.serialize()
+            do {
+                try change(db)
+                try persist()
+            } catch {
+                if let previous = try? VaultDatabase(serialized: snapshot) { db.close(); self.db = previous }
+                throw error
+            }
             entries = sorted(try db.fetchAll())
+            return true
         } catch {
-            show(error.localizedDescription)
+            onSaveError(error)
+            return false
         }
     }
 
@@ -392,25 +589,38 @@ final class AppState {
         let newKey = try await Task.detached {
             try VaultCrypto.deriveKey(password: new, salt: salt, iterations: iterations)
         }.value
+        guard isUnlocked, self.header?.salt == header.salt else { throw VaultError.notUnlocked } // locked meanwhile
         self.key = newKey
         self.header = VaultHeader(salt: salt, iterations: iterations)
-        try persist()
-        try? FileManager.default.removeItem(at: VaultStore.backupURL) // old backup used the old password
-        if quickUnlockEnabled { try QuickUnlock.store(key: newKey) }
+        do { try persist() } catch {
+            // The file still has the old password, so keep using it.
+            self.key = key
+            self.header = header
+            throw error
+        }
+        // Both were encrypted with the old password.
+        for url in [VaultStore.backupURL, VaultStore.damagedURL] { try? FileManager.default.removeItem(at: url) }
+        if quickUnlockEnabled {
+            // The password is changed either way; without the new key Touch ID is switched off instead of failing later.
+            do { try QuickUnlock.store(key: newKey) } catch { QuickUnlock.disable(); quickUnlockEnabled = false }
+        }
     }
 
     // MARK: Clipboard & toast
 
     func copy(_ value: String, label: String) {
+        noteActivity() // clicks inside the menu bar menu don't reach the event monitor
         Clipboard.copy(value, clearAfter: clipboardSeconds)
         let suffix = clipboardSeconds > 0 ? t(" – wird nach %d s gelöscht", clipboardSeconds) : ""
         show(t("%@ kopiert", label) + suffix)
     }
 
     /// Value a quick copy should take: first secret, otherwise first filled field.
-    func quickCopy(_ entry: Entry) {
-        guard let f = entry.primarySecret ?? entry.fields.first(where: { !$0.value.isEmpty }) else { return }
+    @discardableResult
+    func quickCopy(_ entry: Entry) -> Bool {
+        guard let f = entry.primarySecret ?? entry.fields.first(where: { !$0.value.isEmpty }) else { return false }
         copy(f.value, label: f.displayLabel)
+        return true
     }
 
     func copyPrimarySecret() {
@@ -418,11 +628,12 @@ final class AppState {
         copy(f.value, label: f.displayLabel)
     }
 
-    func show(_ message: String) {
+    func show(_ message: String, error: Bool = false) {
         toastTask?.cancel()
+        toastIsError = error
         withAnimation(.snappy) { toast = message }
         toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await Task.sleep(for: .seconds(error ? 6 : 2.4))
             guard !Task.isCancelled else { return }
             withAnimation(.snappy) { self?.toast = nil }
         }
@@ -446,9 +657,13 @@ final class AppState {
             forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main, using: lockNow)
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main, using: lockNow)
+        NSWorkspace.shared.notificationCenter.addObserver( // fast user switching
+            forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main, using: lockNow)
         DistributedNotificationCenter.default().addObserver(
             forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main, using: lockNow)
     }
+
+    func noteActivity() { lastActivity = Date() }
 
     private func checkIdle() {
         guard isUnlocked, autoLockMinutes > 0 else { return }
@@ -456,18 +671,28 @@ final class AppState {
     }
 }
 
+@MainActor
 enum Clipboard {
-    static func copy(_ value: String, clearAfter seconds: Int) {
-        let pb = NSPasteboard.general
+    /// Change count of a copied secret that still has to be cleared.
+    private static var pending: Int?
+
+    static func copy(_ value: String, clearAfter seconds: Int, to pb: NSPasteboard = .general) {
         let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
-        pb.declareTypes([.string, concealed], owner: nil)
+        pb.prepareForNewContents(with: .currentHostOnly) // no Universal Clipboard: secrets stay on this Mac
         pb.setString(value, forType: .string)
         pb.setString("", forType: concealed) // hint for clipboard managers to skip it
+        pending = seconds > 0 ? pb.changeCount : nil
         guard seconds > 0 else { return }
         let count = pb.changeCount
         DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(seconds)) {
-            if pb.changeCount == count { pb.clearContents() }
+            if pending == count { clearPending(pb) }
         }
+    }
+
+    /// Clears our secret unless something else was copied since. Also runs on quit, when the timer would be lost.
+    static func clearPending(_ pb: NSPasteboard = .general) {
+        if let pending, pb.changeCount == pending { pb.clearContents() }
+        pending = nil
     }
 }
 

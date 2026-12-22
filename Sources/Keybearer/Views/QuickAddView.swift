@@ -14,6 +14,9 @@ struct QuickAddView: View {
     @State private var titleEdited = false
     @State private var envName = ""
     @State private var password = ""
+    /// Values filled in by the detection (not by hand): replaced when another key is pasted.
+    @State private var autoServiceID: String?
+    @State private var autoEnvName = ""
     @FocusState private var focus: Field?
 
     private enum Field { case input, title, password }
@@ -37,10 +40,9 @@ struct QuickAddView: View {
         var raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.hasPrefix("export ") { raw = String(raw.dropFirst(7)) }
         // NAME=value (single .env line)
-        if let eq = raw.firstIndex(of: "="),
-           raw[..<eq].range(of: #"^[A-Za-z_][A-Za-z0-9_]*$"#, options: .regularExpression) != nil {
-            p.envName = String(raw[..<eq])
-            raw = String(raw[raw.index(after: eq)...]).trimmingCharacters(in: CharacterSet(charactersIn: "\"' "))
+        if let (name, value) = EnvImporter.assignment(raw) {
+            p.envName = name
+            raw = value
         }
         p.value = raw
         p.server = p.envName == nil ? ServerAddress(raw) : nil
@@ -93,6 +95,11 @@ struct QuickAddView: View {
                 if !parsed.value.isEmpty {
                     detectionCard
                         .transition(.move(edge: .top).combined(with: .opacity))
+                    if !isServer, let existing = state.entry(withSecret: parsed.value) {
+                        Label(t("Dieser Key ist schon im Tresor: %@", existing.title), systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout)
+                            .foregroundStyle(.orange)
+                    }
                     form
                         .transition(.opacity)
                 }
@@ -231,12 +238,21 @@ struct QuickAddView: View {
             if !titleEdited { title = suggestedTitle(for: server.host) }
             return
         }
-        if let detected = p.detected, serviceID != detected.id {
-            serviceID = detected.id
-            serviceName = detected.name
+        if let detected = p.detected {
+            if serviceID != detected.id {
+                serviceID = detected.id
+                serviceName = detected.name
+            }
+            autoServiceID = detected.id
+        } else if serviceID != nil, serviceID == autoServiceID {
+            serviceID = nil // belonged to the previously pasted key
+            serviceName = ""
+            autoServiceID = nil
         }
-        if let env = p.envName { envName = env }
-        else if envName.isEmpty, let s = service { envName = s.env.first ?? "" }
+        if envName.isEmpty || envName == autoEnvName {
+            envName = p.envName ?? service?.env.first ?? ""
+            autoEnvName = envName
+        }
         if !titleEdited {
             let base = service?.name ?? (serviceName.isEmpty ? "" : serviceName)
             title = base.isEmpty ? "" : suggestedTitle(for: base)
@@ -247,11 +263,7 @@ struct QuickAddView: View {
     private func suggestedTitle(for base: String) -> String {
         var name = base
         if let env = parsed.environment, env != t("Live") { name += " (\(env))" }
-        let taken = Set(state.entries.map { $0.title.lowercased() })
-        guard taken.contains(name.lowercased()) else { return name }
-        var n = 2
-        while taken.contains("\(name) \(n)".lowercased()) { n += 1 }
-        return "\(name) \(n)"
+        return state.freeTitle(name)
     }
 
     private func makeEntry() -> Entry {
@@ -276,8 +288,7 @@ struct QuickAddView: View {
 
     private func save() {
         guard canSave else { return }
-        state.save(makeEntry())
-        dismiss()
+        if state.save(makeEntry()) { dismiss() }
     }
 
     private func openFullEditor() {

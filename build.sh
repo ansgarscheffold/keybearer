@@ -2,6 +2,7 @@
 # Builds Keybearer.app without Xcode (Command Line Tools + SwiftPM).
 #   ./build.sh            → build/Keybearer.app
 #   ./build.sh install    → additionally copies it to /Applications
+#   ./build.sh test       → runs the unit tests
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -16,8 +17,18 @@ ln -sfn "$ROOT" "$WORK/src"
 SDK26="$(ls -d /Library/Developer/CommandLineTools/SDKs/MacOSX26.*.sdk 2>/dev/null | tail -n1 || true)"
 [ -n "$SDK26" ] && export SDKROOT="$SDK26"
 
+if [ "${1:-}" = "test" ]; then
+  cd "$WORK/src" && exec swift test --scratch-path "$WORK/.build-test"
+fi
+
 echo "▸ Kompiliere (release)…"
-(cd "$WORK/src" && swift build -c release --scratch-path "$WORK/.build" 2>&1 | grep -E "error|warning: |Compiling|Build complete" || true)
+# Stop on errors: otherwise the binary of an earlier build would be packaged.
+LOG="$WORK/build.log"
+if ! (cd "$WORK/src" && swift build -c release --scratch-path "$WORK/.build" >"$LOG" 2>&1); then
+  grep -E "error" "$LOG" || tail -n 20 "$LOG"
+  echo "Build fehlgeschlagen (Log: $LOG)"; exit 1
+fi
+grep -E "warning: |Build complete" "$LOG" || true
 BIN="$WORK/.build/release/Keybearer"
 [ -x "$BIN" ] || { echo "Build fehlgeschlagen"; exit 1; }
 
@@ -36,7 +47,7 @@ cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 cp -R "$ROOT/Resources/ServiceIcons" "$APP/Contents/Resources/ServiceIcons"
 [ -d "$ROOT/Resources/ServiceLogos" ] && cp -R "$ROOT/Resources/ServiceLogos" "$APP/Contents/Resources/ServiceLogos"
 [ -d "$ROOT/Resources/ServiceFavicons" ] && cp -R "$ROOT/Resources/ServiceFavicons" "$APP/Contents/Resources/ServiceFavicons"
-codesign --force --sign - --identifier app.keybearer.Keybearer "$APP" >/dev/null 2>&1
+codesign --force --sign - --identifier app.keybearer.Keybearer "$APP" 2>/dev/null || { echo "Signieren fehlgeschlagen"; exit 1; }
 
 echo "✓ $APP"
 if [ "${1:-}" = "install" ]; then

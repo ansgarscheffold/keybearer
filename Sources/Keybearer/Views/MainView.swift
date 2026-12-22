@@ -5,6 +5,7 @@ struct MainView: View {
     @Environment(AppState.self) private var state
     @State private var search = ""
     @State private var filter: Filter = .all
+    @FocusState private var searchFocused: Bool
 
     enum Filter: String, CaseIterable, Identifiable {
         case all, apiKey, server
@@ -47,6 +48,8 @@ struct MainView: View {
             }
         }
         .searchable(text: $search, placement: .sidebar, prompt: t("Suchen"))
+        .searchFocused($searchFocused)
+        .onChange(of: state.searchFocusRequests) { searchFocused = true }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Menu {
@@ -79,6 +82,9 @@ struct MainView: View {
         }
         .sheet(isPresented: $state.envImportOpen) {
             EnvImportView()
+        }
+        .sheet(isPresented: $state.envExportOpen) {
+            EnvExportView()
         }
     }
 
@@ -131,11 +137,18 @@ struct MainView: View {
             Button(t("%@ kopieren", secret.displayLabel)) { state.copy(secret.value, label: secret.displayLabel) }
         }
         if let ssh = entry.sshCommand {
-            Button(t("SSH-Befehl kopieren")) { state.copy(ssh, label: "SSH-Befehl") }
+            Button(t("SSH-Befehl kopieren")) { state.copy(ssh, label: t("SSH-Befehl")) }
+        }
+        if let url = entry.sshURL {
+            Button(t("SSH-Verbindung öffnen")) { NSWorkspace.shared.open(url) }
+        }
+        if let export = entry.envExport {
+            Button(t("Als export kopieren")) { state.copy(export, label: t("Umgebungsvariable")) }
         }
         Divider()
         Button(entry.favorite ? t("Aus Favoriten entfernen") : t("Zu Favoriten")) { state.toggleFavorite(entry) }
         Button(t("Bearbeiten …")) { state.editing = entry }
+        Button(t("Duplizieren …")) { state.duplicate(entry) }
         Divider()
         Button(t("Löschen …"), role: .destructive) { state.pendingDelete = entry }
     }
@@ -169,6 +182,13 @@ struct EntryRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
+            if let warning = entry.expiryWarning {
+                Image(systemName: "clock.badge.exclamationmark.fill")
+                    .font(.caption)
+                    .foregroundStyle(entry.expiry() == .expired ? .red : .orange)
+                    .help(warning)
+                    .accessibilityLabel(warning)
+            }
             if entry.favorite {
                 Image(systemName: "star.fill").font(.caption2).foregroundStyle(.yellow)
             }

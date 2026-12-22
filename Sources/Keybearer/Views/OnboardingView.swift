@@ -70,6 +70,10 @@ struct OnboardingView: View {
             }
             .padding(.vertical, 4)
             PrimaryButton(title: t("Los geht's")) { step = 1 }
+            Button(t("Aus verschlüsselter Sicherung wiederherstellen …")) { state.restoreFromBackup() }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .padding(.top, -10)
         }
     }
 
@@ -108,7 +112,7 @@ struct OnboardingView: View {
                         .focused($focus, equals: .confirm)
                         .onSubmit { if passwordValid { step = 2 } }
                 }
-                Text(!confirm.isEmpty && confirm != password ? t("Die Passwörter stimmen nicht überein.") : t(" "))
+                Text(!confirm.isEmpty && confirm != password ? t("Die Passwörter stimmen nicht überein.") : " ")
                     .font(.caption)
                     .foregroundStyle(.red)
             }
@@ -187,7 +191,7 @@ struct OnboardingView: View {
             }
             VStack(spacing: 12) {
                 PrimaryButton(title: available ? t("Touch ID aktivieren") : t("Tresor erstellen"),
-                              systemImage: available ? t("touchid") : t("lock.fill"),
+                              systemImage: available ? "touchid" : "lock.fill",
                               busy: busy) { finish(quick: available) }
                 if available {
                     Button(t("Nur mit Passwort")) { finish(quick: false) }

@@ -8,6 +8,7 @@ struct LockView: View {
     @State private var error: String?
     @State private var shakes: CGFloat = 0
     @State private var prompting = false
+    @State private var lastPrompt = Date.distantPast
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -66,6 +67,8 @@ struct LockView: View {
             if state.quickUnlockEnabled, NSApp.isActive { biometric() }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // Closing the Touch ID dialog activates the app again; don't answer a cancel with the next dialog.
+            guard Date().timeIntervalSince(lastPrompt) > 1.5 else { return }
             if state.quickUnlockEnabled, state.phase == .locked { biometric() }
         }
     }
@@ -103,6 +106,7 @@ struct LockView: View {
                 focused = true // cancelled or failed: fall back to password
             }
             prompting = false
+            lastPrompt = Date()
         }
     }
 }

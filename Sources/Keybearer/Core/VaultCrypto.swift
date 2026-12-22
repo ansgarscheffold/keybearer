@@ -53,7 +53,7 @@ struct VaultHeader {
               bytes[4] == Self.version else { throw VaultError.corrupted }
         salt = Data(bytes[5..<21])
         iterations = bytes[21..<25].reduce(0) { ($0 << 8) | UInt32($1) }
-        guard iterations >= 100_000 else { throw VaultError.corrupted }
+        guard (100_000...50_000_000).contains(iterations) else { throw VaultError.corrupted }
     }
 }
 
@@ -69,6 +69,7 @@ enum VaultCrypto {
     /// PBKDF2-HMAC-SHA256 → 256-bit key.
     static func deriveKey(password: String, salt: Data, iterations: UInt32) throws -> SymmetricKey {
         let pw = Array(password.precomposedStringWithCanonicalMapping.utf8)
+        guard !pw.isEmpty else { throw VaultError.wrongPassword }
         var out = [UInt8](repeating: 0, count: 32)
         let status = pw.withUnsafeBufferPointer { pwPtr in
             salt.withUnsafeBytes { saltPtr in
@@ -106,16 +107,36 @@ enum VaultCrypto {
 enum VaultStore {
     /// `KEYBEARER_DEMO=1` uses a separate, throwaway vault (for screenshots); the real vault is never touched.
     static let isDemo = ProcessInfo.processInfo.environment["KEYBEARER_DEMO"] == "1"
+    /// Set by the unit tests; like the demo vault it keeps the real vault and keychain item out of reach.
+    nonisolated(unsafe) static var testDirectory: URL?
+    static var isSandbox: Bool { isDemo || testDirectory != nil }
     static var directory: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        if let testDirectory { return testDirectory }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent(isDemo ? "Keybearer-Demo" : "Keybearer", isDirectory: true)
     }
     static var fileURL: URL { directory.appendingPathComponent("vault.keybearer") }
     static var backupURL: URL { directory.appendingPathComponent("vault.keybearer.bak") }
 
-    static var exists: Bool { FileManager.default.fileExists(atPath: fileURL.path) }
+    /// Files that could not be opened are kept under this name before the backup takes over.
+    static var damagedURL: URL { directory.appendingPathComponent("vault.keybearer.damaged") }
+
+    /// True as well when only the backup is left: it can still be unlocked.
+    static var exists: Bool {
+        [fileURL, backupURL].contains { FileManager.default.fileExists(atPath: $0.path) }
+    }
 
     static func read() throws -> Data { try Data(contentsOf: fileURL) }
+
+    /// Makes the backup the current vault again; the damaged file is set aside, not deleted.
+    static func restoreBackup(_ backup: Data) throws {
+        let fm = FileManager.default
+        if fm.fileExists(atPath: fileURL.path) {
+            try? fm.removeItem(at: damagedURL)
+            try fm.moveItem(at: fileURL, to: damagedURL)
+        }
+        try write(backup)
+    }
 
     static func write(_ data: Data) throws {
         let fm = FileManager.default

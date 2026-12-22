@@ -70,6 +70,23 @@ struct EntryEditor: View {
                         .padding(.top, 2)
                     }
 
+                    HStack(spacing: 10) {
+                        Toggle(t("Läuft ab am"), isOn: Binding(
+                            get: { entry.expires != nil },
+                            set: { entry.expires = $0 ? Calendar.current.date(byAdding: .day, value: 90, to: Date()) : nil }))
+                            .toggleStyle(.checkbox)
+                        if let expires = entry.expires {
+                            DatePicker("", selection: Binding(get: { expires }, set: { entry.expires = $0 }),
+                                       displayedComponents: .date)
+                                .labelsHidden()
+                                .datePickerStyle(.field)
+                        } else {
+                            Text(t("Keybearer warnt %d Tage vorher.", Entry.expiryWarningDays))
+                                .font(.caption).foregroundStyle(.tertiary)
+                        }
+                        Spacer()
+                    }
+
                     labeled(t("Notizen")) {
                         TextEditor(text: $entry.notes)
                             .font(.body)
@@ -94,8 +111,7 @@ struct EntryEditor: View {
                 Button(t("Abbrechen")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button(t("Sichern")) {
-                    state.save(entry)
-                    dismiss()
+                    if state.save(entry) { dismiss() }
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
@@ -160,7 +176,7 @@ struct EditableFieldRow: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer()
-                HoverIconButton(symbol: field.isSecret ? t("lock.fill") : t("lock.open"),
+                HoverIconButton(symbol: field.isSecret ? "lock.fill" : "lock.open",
                                 help: field.isSecret ? t("Geheim (wird verborgen)") : t("Als geheim markieren")) {
                     field.isSecret.toggle()
                 }
@@ -176,7 +192,7 @@ struct EditableFieldRow: View {
                 }
                 .font(.system(.body, design: field.isSecret ? .monospaced : .default))
                 if field.isSecret {
-                    HoverIconButton(symbol: revealed ? t("eye.slash") : t("eye"), help: t("Anzeigen")) { revealed.toggle() }
+                    HoverIconButton(symbol: revealed ? "eye.slash" : "eye", help: t("Anzeigen")) { revealed.toggle() }
                     HoverIconButton(symbol: "wand.and.stars", help: t("Sicheres Passwort generieren")) {
                         field.value = PasswordGenerator.generate()
                         revealed = true

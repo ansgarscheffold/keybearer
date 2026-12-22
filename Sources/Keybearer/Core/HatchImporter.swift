@@ -41,6 +41,8 @@ enum HatchImporter {
             guard let passphrase, let salt = Data(base64Encoded: env.salt),
                   let cipher = Data(base64Encoded: env.ciphertext),
                   let box = try? AES.GCM.SealedBox(combined: cipher) else { throw ImportError.wrongPassphrase }
+            // Bounds: a damaged file must neither crash (negative / huge) nor hang the app.
+            guard (1...20_000_000).contains(env.iterations) else { throw ImportError.unsupported }
             let key = derive(passphrase, salt: salt, rounds: UInt32(env.iterations))
             guard let plain = try? AES.GCM.open(box, using: key) else { throw ImportError.wrongPassphrase }
             payload = plain

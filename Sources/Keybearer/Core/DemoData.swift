@@ -3,7 +3,7 @@ import Foundation
 /// Fictional sample data, only used with `KEYBEARER_DEMO=1` (screenshots). None of these keys are real.
 enum DemoData {
     private static func key(_ title: String, _ service: String, _ env: String, _ value: String,
-                            fav: Bool = false, notes: String = "") -> Entry {
+                            fav: Bool = false, notes: String = "", expiresIn days: Int? = nil) -> Entry {
         var e = Entry.new(.apiKey)
         e.title = title
         e.serviceID = service
@@ -12,6 +12,7 @@ enum DemoData {
         e.fields[0].value = value
         e.favorite = fav
         e.notes = notes
+        e.expires = days.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: Date()) }
         return e
     }
 
@@ -42,7 +43,7 @@ enum DemoData {
             key("Stripe – Test", "stripe", "STRIPE_SECRET_KEY", "sk_test_51Hq8mN2vB4kL7pR9tW1zY6cH3dF5gJ-demo"),
             key("Mollie – Live", "mollie", "MOLLIE_API_KEY", "live_Xq7mN2vB8kL4pR9tW1zY6cH3dF5g-demo"),
             key("Cloudflare DNS", "cloudflare", "CLOUDFLARE_API_TOKEN", "Zq8mN2vB4kL7pR9tW1zY6cH3dF5gJ0aS-demo-Q"),
-            key("GitHub CLI", "github", "GITHUB_TOKEN", "ghp_4mN8vX2bL6pR9tW3zY7cH1dF5gJ0aSq-demo", fav: true),
+            key("GitHub CLI", "github", "GITHUB_TOKEN", "ghp_4mN8vX2bL6pR9tW3zY7cH1dF5gJ0aSq-demo", fav: true, expiresIn: 6),
             key("Firecrawl", "firecrawl", "FIRECRAWL_API_KEY", "fc-7e3b9a1c4d8f2e6b0a5c9d3f7e1b-demo"),
             key(l("Brevo Transaktional", "Brevo Transactional"), "brevo", "BREVO_API_KEY", "xkeysib-3f8a2c7e1b9d4f6a0c5e8b2d7f1a-demo"),
             key("Finnhub", "finnhub", "FINNHUB_API_KEY", "cq4mn8vx2bl6pr9tw3zy-demo"),

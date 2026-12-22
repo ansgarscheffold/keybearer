@@ -36,7 +36,16 @@ struct EntryDetailView: View {
 
                 if entry.sshCommand != nil || entry.envExport != nil {
                     VStack(alignment: .leading, spacing: 8) {
-                        sectionLabel(t("Terminal"))
+                        HStack {
+                            sectionLabel(t("Terminal"))
+                            Spacer()
+                            if let url = entry.sshURL {
+                                Link(destination: url) { Label(t("Verbinden"), systemImage: "terminal") }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .help(t("SSH-Verbindung öffnen"))
+                            }
+                        }
                         VStack(spacing: 0) {
                             if let ssh = entry.sshCommand {
                                 FieldRow(field: EntryField(label: t("SSH-Befehl"), value: ssh, isSecret: false), monospaced: true)
@@ -65,6 +74,13 @@ struct EntryDetailView: View {
                     .foregroundStyle(.tertiary)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
+                if let expires = entry.expires {
+                    Text(t("Gültig bis %@", expires.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(Loc.shared.locale))))
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, -14)
+                }
             }
             .padding(28)
             .frame(maxWidth: 680)
@@ -84,6 +100,15 @@ struct EntryDetailView: View {
                     KindBadge(kind: entry.kind)
                     if !entry.subtitle.isEmpty {
                         Text(entry.subtitle).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    if let warning = entry.expiryWarning {
+                        let color: Color = entry.expiry() == .expired ? .red : .orange
+                        Label(warning, systemImage: "clock.badge.exclamationmark")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(color)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(color.opacity(0.14), in: Capsule())
+                            .fixedSize()
                     }
                 }
             }
@@ -136,11 +161,11 @@ struct FieldRow: View {
                     .frame(height: 28)
             }
             if field.isSecret {
-                HoverIconButton(symbol: revealed ? t("eye.slash") : t("eye"), help: revealed ? t("Verbergen") : t("Anzeigen")) {
+                HoverIconButton(symbol: revealed ? "eye.slash" : "eye", help: revealed ? t("Verbergen") : t("Anzeigen")) {
                     revealed.toggle()
                 }
             }
-            HoverIconButton(symbol: copied ? t("checkmark") : t("doc.on.doc"), help: t("Kopieren"), action: copy)
+            HoverIconButton(symbol: copied ? "checkmark" : "doc.on.doc", help: t("Kopieren"), action: copy)
                 .foregroundStyle(copied ? .green : .secondary)
         }
         .padding(.horizontal, 16)
