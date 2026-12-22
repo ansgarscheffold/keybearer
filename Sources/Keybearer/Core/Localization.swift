@@ -140,7 +140,7 @@ final class Loc {
         "Geheimnis kopieren": "Copy Secret", "Über Keybearer": "About Keybearer",
 
         // Editor
-        "Neuer %@": "New %@", "Name": "Name", "Felder": "Fields", "Feld hinzufügen": "Add field",
+        "Neuer %@": "New %@", "Name": "Name", "Name (optional)": "Name (optional)", "Felder": "Fields", "Feld hinzufügen": "Add field",
         "Textfeld": "Text field", "Geheimes Feld": "Secret field", "Bezeichnung": "Label", "Wert": "Value",
         "Geheim (wird verborgen)": "Secret (hidden)", "Als geheim markieren": "Mark as secret",
         "Feld entfernen": "Remove field", "Sicheres Passwort generieren": "Generate secure password",
@@ -171,7 +171,7 @@ final class Loc {
         "Hier einfügen (⌘V)": "Paste here (⌘V)", "Einfügen": "Paste", "Mehr Details …": "More details …",
         "Erkannt": "Detected", "Unbekannter Dienst": "Unknown service", "Dienst": "Service",
         "Passwort (optional)": "Password (optional)", "Variablenname (optional)": "Variable name (optional)",
-        "Doku": "Docs", "Doku öffnen": "Open docs", "Keys verwalten": "Manage keys",
+        "Doku": "Docs", "Website öffnen": "Open website", "Doku öffnen": "Open docs", "Keys verwalten": "Manage keys",
         "Als Umgebungsvariable": "As environment variable", "Als export kopieren": "Copy as export",
         "Umgebungsvariable": "Environment variable", "Test": "Test", "Live": "Live", "Paper": "Paper",
         "Logos": "Logos", "Fehlende Logos aus dem Internet laden": "Download missing logos from the internet",

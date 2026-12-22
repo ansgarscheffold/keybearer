@@ -152,19 +152,36 @@ struct Entry: Identifiable, Hashable, Codable {
         }
     }
 
+    /// The service or description, unless it merely repeats the title.
+    var distinctSubtitle: String? {
+        let s = subtitle.trimmingCharacters(in: .whitespaces)
+        let same = s.caseInsensitiveCompare(title.trimmingCharacters(in: .whitespaces)) == .orderedSame
+        return s.isEmpty || same ? nil : s
+    }
+
+    /// Name an entry gets when none is typed in: "Stripe", "Stripe (Test)" for test keys, the host for servers.
+    /// Empty if there is nothing to derive it from.
+    var derivedTitle: String {
+        if kind == .server { return value("Host") ?? "" }
+        let base = service?.name ?? subtitle.trimmingCharacters(in: .whitespaces)
+        guard !base.isEmpty, let env = ServiceCatalog.environment(of: primarySecret?.value ?? ""), env != t("Live") else { return base }
+        return "\(base) (\(env))"
+    }
+
     var rowSubtitle: String {
-        if !subtitle.isEmpty { return subtitle }
+        if let distinctSubtitle { return distinctSubtitle }
         if kind == .server, let host = value("Host") {
             return value("Benutzer").map { "\($0)@\(host)" } ?? host
         }
         if let user = value("Benutzer") { return user }
-        return kind.title
+        if let service { return service.domain }
+        return envName.isEmpty ? kind.title : envName
     }
 
     func matches(_ query: String) -> Bool {
         let words = query.split(whereSeparator: \.isWhitespace)
         guard !words.isEmpty else { return true }
-        let haystack = [title, subtitle, notes, kind.title, envName, service?.name ?? ""] + fields.filter { !$0.isSecret }.map(\.value)
+        let haystack = [title, subtitle, notes, kind.title, envName, service?.name ?? "", service?.domain ?? ""] + fields.filter { !$0.isSecret }.map(\.value)
         // Every word has to appear somewhere, in any order: "test stripe" finds "Stripe (Test)".
         return words.allSatisfy { w in haystack.contains { $0.localizedCaseInsensitiveContains(w) } }
     }

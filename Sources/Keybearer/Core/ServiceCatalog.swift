@@ -16,6 +16,7 @@ struct Service: Identifiable, Hashable {
     let category: Category
 
     var docsURL: URL? { URL(string: docs) }
+    var websiteURL: URL? { URL(string: "https://\(domain)") }
     var keysURL: URL? { keys == docs ? nil : URL(string: keys) }
 
     var tint: Color {

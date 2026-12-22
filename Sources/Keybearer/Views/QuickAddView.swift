@@ -11,7 +11,6 @@ struct QuickAddView: View {
     @State private var serviceName = ""
     @State private var serviceID: String?
     @State private var title = ""
-    @State private var titleEdited = false
     @State private var envName = ""
     @State private var password = ""
     /// Values filled in by the detection (not by hand): replaced when another key is pasted.
@@ -176,12 +175,12 @@ struct QuickAddView: View {
                     ServiceField(text: $serviceName, serviceID: $serviceID,
                                  placeholder: t("z. B. OpenAI, Stripe, Mapbox")) { picked in
                         if envName.isEmpty { envName = picked.env.first ?? "" }
-                        if !titleEdited { title = suggestedTitle(for: picked.name) }
                     }
                 }
             }
-            labeled(t("Name")) {
-                TextField(t("Name"), text: Binding(get: { title }, set: { title = $0; titleEdited = true }))
+            let automatic = state.automaticTitle(for: makeEntry())
+            labeled(automatic.isEmpty ? t("Name") : t("Name (optional)")) {
+                TextField(automatic.isEmpty ? t("z. B. OpenAI – Privat") : automatic, text: $title)
                     .textFieldStyle(.roundedBorder)
                     .focused($focus, equals: .title)
                     .onSubmit(save)
@@ -228,14 +227,13 @@ struct QuickAddView: View {
     }
 
     private var canSave: Bool {
-        !parsed.value.isEmpty && !title.trimmingCharacters(in: .whitespaces).isEmpty
+        !parsed.value.isEmpty && !state.titled(makeEntry()).title.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private func applyDetection() {
         let p = parsed
-        if let server = p.server {
+        if p.server != nil {
             serviceID = nil
-            if !titleEdited { title = suggestedTitle(for: server.host) }
             return
         }
         if let detected = p.detected {
@@ -253,19 +251,9 @@ struct QuickAddView: View {
             envName = p.envName ?? service?.env.first ?? ""
             autoEnvName = envName
         }
-        if !titleEdited {
-            let base = service?.name ?? (serviceName.isEmpty ? "" : serviceName)
-            title = base.isEmpty ? "" : suggestedTitle(for: base)
-        }
     }
 
-    /// "Stripe" → "Stripe (Test)" for test keys, "Stripe 2" if the name is taken.
-    private func suggestedTitle(for base: String) -> String {
-        var name = base
-        if let env = parsed.environment, env != t("Live") { name += " (\(env))" }
-        return state.freeTitle(name)
-    }
-
+    /// The name may be blank here: `state.titled` fills in the automatic one.
     private func makeEntry() -> Entry {
         let p = parsed
         if let server = p.server {
@@ -288,11 +276,12 @@ struct QuickAddView: View {
 
     private func save() {
         guard canSave else { return }
-        if state.save(makeEntry()) { dismiss() }
+        if state.save(state.titled(makeEntry())) { dismiss() }
     }
 
     private func openFullEditor() {
-        let draft = makeEntry()
+        var draft = makeEntry()
+        if draft.kind == .server { draft = state.titled(draft) } // the editor requires a name for servers
         dismiss()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { state.editing = draft }
     }

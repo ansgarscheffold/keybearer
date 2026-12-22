@@ -30,23 +30,20 @@ struct EntryEditor: View {
                         .labelsHidden()
                     }
 
-                    labeled(t("Name")) {
-                        TextField(entry.kind.titlePlaceholder, text: $entry.title)
-                            .focused($titleFocused)
-                    }
                     if entry.kind == .apiKey {
                         labeled(t("Dienst")) {
                             ServiceField(text: $entry.subtitle, serviceID: $entry.serviceID,
                                          placeholder: entry.kind.subtitlePlaceholder) { picked in
-                                if entry.title.trimmingCharacters(in: .whitespaces).isEmpty { entry.title = picked.name }
                                 if entry.envName.isEmpty { entry.envName = picked.env.first ?? "" }
                             }
                         }
+                        nameField
                         labeled(t("Variablenname (optional)")) {
                             TextField(entry.service?.env.first ?? "MY_API_KEY", text: $entry.envName)
                                 .font(.body.monospaced())
                         }
                     } else {
+                        nameField
                         labeled(entry.kind.subtitleLabel) {
                             TextField(entry.kind.subtitlePlaceholder, text: $entry.subtitle)
                         }
@@ -111,28 +108,38 @@ struct EntryEditor: View {
                 Button(t("Abbrechen")) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button(t("Sichern")) {
-                    if state.save(entry) { dismiss() }
+                    if state.save(titled) { dismiss() }
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.borderedProminent)
-                .disabled(entry.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(titled.title.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(16)
         }
         .frame(width: 540, height: 620)
         .onAppear { titleFocused = true }
         .onChange(of: entry.fields.first(where: \.isSecret)?.value ?? "") { _, value in
-            // Paste a key into the field → service, name and variable get filled in.
+            // Paste a key into the field → service and variable get filled in.
             guard entry.kind == .apiKey, entry.serviceID == nil,
                   let s = ServiceCatalog.detect(secret: value) else { return }
             entry.serviceID = s.id
             entry.subtitle = s.name
-            if entry.title.trimmingCharacters(in: .whitespaces).isEmpty { entry.title = s.name }
             if entry.envName.isEmpty { entry.envName = s.env.first ?? "" }
         }
         .deleteConfirmation(for: $pendingDelete) { e in
             state.delete(e)
             dismiss()
+        }
+    }
+
+    /// API keys are named after their service if the name is left blank; servers need one.
+    private var titled: Entry { entry.kind == .apiKey ? state.titled(entry) : entry }
+
+    private var nameField: some View {
+        let automatic = entry.kind == .apiKey ? state.automaticTitle(for: entry) : ""
+        return labeled(automatic.isEmpty ? t("Name") : t("Name (optional)")) {
+            TextField(automatic.isEmpty ? entry.kind.titlePlaceholder : automatic, text: $entry.title)
+                .focused($titleFocused)
         }
     }
 

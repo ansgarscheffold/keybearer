@@ -50,6 +50,40 @@ import Testing
         #expect(mode == 0o600)
     }
 
+    @Test func blankNameFallsBackToTheService() async throws {
+        let (state, _) = try await newVault()
+        func key(_ title: String, _ service: String?, _ value: String = "secret-value-123", typed: String = "") -> Entry {
+            var e = entry(title, value); e.serviceID = service; e.subtitle = ServiceCatalog.service(service)?.name ?? typed
+            return e
+        }
+        let first = state.titled(key("  ", "openai"))
+        #expect(first.title == "OpenAI")
+        #expect(state.save(first))
+        #expect(state.titled(key("", "openai")).title == "OpenAI 2")
+        #expect(state.titled(key("Privat", "openai")).title == "Privat", "typed names stay")
+        #expect(state.titled(key("", "stripe", "sk_test_51Hq8mN2")).title == "Stripe (\(t("Test")))")
+        #expect(state.titled(key("", "stripe", "sk_live_51Hq8mN2")).title == "Stripe")
+        #expect(state.titled(key("", nil, typed: "Meine App")).title == "Meine App")
+        #expect(state.titled(key("", nil)).title.isEmpty, "nothing to derive a name from")
+        // Clearing the name of a stored entry must not collide with the entry itself.
+        var again = first; again.title = ""
+        #expect(state.titled(again).title == "OpenAI")
+        var server = Entry.new(.server); server.fields[0].value = "host.dev"
+        #expect(state.titled(server).title == "host.dev")
+    }
+
+    @Test func secondLineNeverRepeatsTheName() {
+        var e = entry("openai "); e.serviceID = "openai"; e.subtitle = "OpenAI"
+        #expect(e.rowSubtitle == "openai.com" && e.distinctSubtitle == nil)
+        #expect(e.matches("openai.com"))
+        e.title = "OpenAI – Privat"
+        #expect(e.rowSubtitle == "OpenAI")
+        var custom = entry("Meine App"); custom.subtitle = "Meine App"; custom.envName = "MY_KEY"
+        #expect(custom.rowSubtitle == "MY_KEY")
+        custom.envName = ""
+        #expect(custom.rowSubtitle == EntryKind.apiKey.title)
+    }
+
     @Test func failedSaveIsReportedAndRolledBack() async throws {
         let (state, errors) = try await newVault()
         #expect(state.save(entry("First")))

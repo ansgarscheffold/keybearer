@@ -225,12 +225,26 @@ final class AppState {
     }
 
     /// "Stripe" → "Stripe 2" if the name is taken.
-    func freeTitle(_ base: String) -> String {
-        let taken = Set(entries.map { $0.title.lowercased() })
+    func freeTitle(_ base: String, excluding id: UUID? = nil) -> String {
+        let taken = Set(entries.filter { $0.id != id }.map { $0.title.lowercased() })
         guard taken.contains(base.lowercased()) else { return base }
         var n = 2
         while taken.contains("\(base) \(n)".lowercased()) { n += 1 }
         return "\(base) \(n)"
+    }
+
+    /// Name used when the field is left blank; empty if none can be derived.
+    func automaticTitle(for entry: Entry) -> String {
+        let base = entry.derivedTitle
+        return base.isEmpty ? "" : freeTitle(base, excluding: entry.id)
+    }
+
+    /// The entry with the automatic name filled in if none was typed.
+    func titled(_ entry: Entry) -> Entry {
+        guard entry.title.trimmingCharacters(in: .whitespaces).isEmpty else { return entry }
+        var e = entry
+        e.title = automaticTitle(for: entry)
+        return e
     }
 
     /// Entry that already holds this secret.

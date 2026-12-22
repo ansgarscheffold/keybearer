@@ -98,8 +98,13 @@ struct EntryDetailView: View {
                     .lineLimit(2)
                 HStack(spacing: 8) {
                     KindBadge(kind: entry.kind)
-                    if !entry.subtitle.isEmpty {
-                        Text(entry.subtitle).foregroundStyle(.secondary).lineLimit(1)
+                    if let subtitle = entry.distinctSubtitle {
+                        Text(subtitle).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    if let service = entry.service, let url = service.websiteURL {
+                        Link(service.domain, destination: url)
+                            .lineLimit(1)
+                            .help(t("Website öffnen"))
                     }
                     if let warning = entry.expiryWarning {
                         let color: Color = entry.expiry() == .expired ? .red : .orange
