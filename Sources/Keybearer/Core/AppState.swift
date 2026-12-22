@@ -123,7 +123,7 @@ final class AppState {
         if VaultStore.isDemo { for e in DemoData.entries { try db?.upsert(e) } }
         try persist()
         if enableQuickUnlock { try? await setQuickUnlock(true) }
-        entries = sorted(try db?.fetchAll() ?? [])
+        entries = prepared(try db?.fetchAll() ?? [])
         lastActivity = Date()
         phase = .unlocked
     }
@@ -169,8 +169,9 @@ final class AppState {
         self.header = header
         self.key = key
         self.db = db
-        entries = sorted(try db.fetchAll())
-        favicons = ServiceCatalog.bundledFavicons.merging(db.icons().compactMapValues { NSImage(data: $0) }) { _, vault in vault }
+        entries = prepared(try db.fetchAll())
+        // Downloaded icons only fill gaps: a logo that ships with the app by now is the better one.
+        favicons = ServiceCatalog.bundledFavicons.merging(db.icons().compactMapValues { NSImage(data: $0) }) { bundled, _ in bundled }
         lastActivity = Date()
         phase = .unlocked
         refreshFavicons()
@@ -553,7 +554,7 @@ final class AppState {
                 if let previous = try? VaultDatabase(serialized: snapshot) { db.close(); self.db = previous }
                 throw error
             }
-            entries = sorted(try db.fetchAll())
+            entries = prepared(try db.fetchAll())
             return true
         } catch {
             onSaveError(error)
@@ -561,8 +562,9 @@ final class AppState {
         }
     }
 
-    private func sorted(_ list: [Entry]) -> [Entry] {
-        list.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    /// Sorted for display, with services filled in that the catalog has learned since.
+    private func prepared(_ list: [Entry]) -> [Entry] {
+        list.map(\.withInferredService).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
     // MARK: Settings

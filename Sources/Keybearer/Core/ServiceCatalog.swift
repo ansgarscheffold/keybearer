@@ -26,6 +26,12 @@ struct Service: Identifiable, Hashable {
         return category.fallbackTint
     }
 
+    /// Length of the longest of its prefixes (weak ones included) that the key starts with.
+    func prefixLength(in raw: String) -> Int? {
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return prefixes.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }.filter(key.hasPrefix).map(\.count).max()
+    }
+
     /// Very light brand colors (e.g. white logos) get a dark glyph.
     var isLightColor: Bool {
         guard let c = color else { return false }
@@ -66,9 +72,10 @@ enum ServiceCatalog {
         "sk-", "key_", "live_", "test_", "sandbox_", "access_", "ak-", "as-", "fc-", "pa-", "aqe", "eaaa", "bsa", "pk", "ak",
     ]
 
+    /// `~` marks prefixes that the catalog itself calls weak (e.g. shared by several services).
     private static func isGeneric(_ prefix: String) -> Bool {
-        let p = prefix.hasPrefix("~") ? String(prefix.dropFirst()) : prefix
-        return genericPrefixes.contains(p.lowercased()) || (p.count < 4 && p.allSatisfy { $0.isLetter || $0.isNumber })
+        prefix.hasPrefix("~") || genericPrefixes.contains(prefix.lowercased())
+            || (prefix.count < 4 && prefix.allSatisfy { $0.isLetter || $0.isNumber })
     }
 
     /// Provider-specific prefixes (`sk-ant-`, `ghp_`, `gsk_` …): safe to assign automatically.
@@ -81,11 +88,11 @@ enum ServiceCatalog {
         .flatMap { s in s.prefixes.filter { isGeneric($0) }.map { (String($0.hasPrefix("~") ? $0.dropFirst() : Substring($0)), s) } }
         .sorted { $0.0.count > $1.0.count }
 
-    /// Unambiguous match from a provider-specific prefix.
+    /// Unambiguous match from a provider-specific key format or prefix.
     static func detect(secret raw: String) -> Service? {
         let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard key.count >= 8 else { return nil }
-        return prefixTable.first(where: { key.hasPrefix($0.prefix) })?.service
+        return matchFormat(key) ?? prefixTable.first(where: { key.hasPrefix($0.prefix) })?.service
     }
 
     /// Best guess from a generic prefix (e.g. `sk-` → OpenAI). Never assign automatically.
@@ -98,10 +105,15 @@ enum ServiceCatalog {
     /// The value has a known format (unique or generic prefix).
     static func hasKnownFormat(_ raw: String) -> Bool { detect(secret: raw) != nil || guess(secret: raw) != nil }
 
-    /// Combines token and variable name: a provider-specific prefix wins, then the variable
+    /// Combines token and variable name: a provider-specific format wins, then the variable
     /// name, and only then a generic prefix as a non-confident suggestion.
     static func identify(secret: String, envName: String?) -> (service: Service?, guess: Service?) {
-        if let s = detect(secret: secret) { return (s, nil) }
+        if let s = detect(secret: secret) {
+            // Several services share a format (`AIza…`: Google Cloud, Maps, Gemini; `sk_live_…`: Stripe, Clerk) → the name decides.
+            if let n = envName, let named = detect(envName: n), let own = named.prefixLength(in: secret),
+               own >= s.prefixLength(in: secret) ?? 0 { return (named, nil) }
+            return (s, nil)
+        }
         if let n = envName, let s = detect(envName: n) { return (s, nil) }
         return (nil, guess(secret: secret))
     }
@@ -126,11 +138,35 @@ enum ServiceCatalog {
         }
     }
 
+    /// Names a service goes by: "Moonshot AI (Kimi)" → its id, the full name, "Moonshot AI", "Kimi" and the domain.
+    private static let byName: [String: Service] = {
+        var out: [String: Service] = [:]
+        func add(_ name: String, _ s: Service) {
+            let n = name.trimmingCharacters(in: .whitespaces).lowercased()
+            if !n.isEmpty, out[n] == nil { out[n] = s }
+        }
+        for s in all { add(s.id, s); add(s.name, s) }
+        for s in all { add(s.domain, s) }
+        for s in all { s.name.split(whereSeparator: { "()/".contains($0) }).forEach { add(String($0), s) } }
+        return out
+    }()
+
+    /// Service with exactly this name, ignoring case.
+    static func named(_ raw: String) -> Service? { byName[raw.trimmingCharacters(in: .whitespaces).lowercased()] }
+
+    /// Service a title starts with: "OpenAI – Privat", "Google Gemini 2".
+    static func leading(title: String) -> Service? {
+        let words = title.split(whereSeparator: { $0.isWhitespace })
+        return stride(from: min(words.count, 6), to: 0, by: -1).lazy
+            .compactMap { named(words.prefix($0).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ":,-–"))) }.first
+    }
+
     /// "Live"/"Test" hint from the key format.
     static func environment(of raw: String) -> String? {
         let k = raw.lowercased()
-        if k.contains("_test_") || k.hasPrefix("test_") || k.contains("sandbox") || k.contains("_sdbx_") { return t("Test") }
-        if k.contains("_live_") || k.hasPrefix("live_") { return t("Live") }
+        if k.contains("_test_") || k.hasPrefix("test_") || k.contains("sandbox") || k.contains("_sdbx_")
+            || k.contains("_sbox_") || k.contains("-test-") { return t("Test") }
+        if k.contains("_live_") || k.hasPrefix("live_") || k.contains("-live-") { return t("Live") }
         if raw.hasPrefix("PK") && raw.count == 20 { return t("Paper") }  // Alpaca paper trading
         return nil
     }

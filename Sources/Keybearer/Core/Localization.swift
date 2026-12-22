@@ -175,8 +175,8 @@ final class Loc {
         "Als Umgebungsvariable": "As environment variable", "Als export kopieren": "Copy as export",
         "Umgebungsvariable": "Environment variable", "Test": "Test", "Live": "Live", "Paper": "Paper",
         "Logos": "Logos", "Fehlende Logos aus dem Internet laden": "Download missing logos from the internet",
-        "Über 130 Logos sind fest eingebaut und offline. Ist diese Option an, lädt Keybearer für die übrigen Dienste einmalig das Icon direkt von deren Website und speichert es verschlüsselt im Tresor. Es wird nur die Domain des Dienstes kontaktiert, nie dein Key.":
-            "Over 130 logos are built in and work offline. With this option on, Keybearer fetches the icon for the remaining services once, directly from their website, and stores it encrypted in the vault. Only the service's domain is contacted – never your key.",
+        "Über 450 Logos sind fest eingebaut und offline. Ist diese Option an, lädt Keybearer für die übrigen Dienste einmalig das Icon direkt von deren Website und speichert es verschlüsselt im Tresor. Es wird nur die Domain des Dienstes kontaktiert, nie dein Key.":
+            "Over 450 logos are built in and work offline. With this option on, Keybearer fetches the icon for the remaining services once, directly from their website, and stores it encrypted in the vault. Only the service's domain is contacted – never your key.",
 
         // Hatch import
         "Server aus Hatch importieren": "Import servers from Hatch", "Server aus Hatch importieren …": "Import Servers from Hatch …",

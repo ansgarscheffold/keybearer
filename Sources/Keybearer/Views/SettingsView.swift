@@ -36,7 +36,7 @@ struct SettingsView: View {
                 } header: {
                     Text(t("Logos"))
                 } footer: {
-                    Text(t("Über 130 Logos sind fest eingebaut und offline. Ist diese Option an, lädt Keybearer für die übrigen Dienste einmalig das Icon direkt von deren Website und speichert es verschlüsselt im Tresor. Es wird nur die Domain des Dienstes kontaktiert, nie dein Key."))
+                    Text(t("Über 450 Logos sind fest eingebaut und offline. Ist diese Option an, lädt Keybearer für die übrigen Dienste einmalig das Icon direkt von deren Website und speichert es verschlüsselt im Tresor. Es wird nur die Domain des Dienstes kontaktiert, nie dein Key."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -78,6 +78,17 @@ struct Entry: Identifiable, Hashable, Codable {
 
     var service: Service? { ServiceCatalog.service(serviceID) }
 
+    /// Keys stored before their service was in the catalog have none: look it up by the service
+    /// name typed in, the key format, the variable name and finally the title.
+    var withInferredService: Entry {
+        guard kind == .apiKey, serviceID == nil else { return self }
+        var e = self
+        e.serviceID = (ServiceCatalog.named(subtitle)
+            ?? ServiceCatalog.identify(secret: primarySecret?.value ?? "", envName: envName.isEmpty ? nil : envName).service
+            ?? ServiceCatalog.leading(title: title))?.id
+        return e
+    }
+
     var envExport: String? {
         guard !envName.isEmpty, let v = primarySecret?.value else { return nil }
         return "export \(envName)=\(Shell.quote(v))"

@@ -1,19 +1,19 @@
-# id | Name | simple-icons slug ("?" = auto by name, "-" = none) | domain | docs URL | key-management URL | key prefixes (~ = weak) | env var names | category
+# id | Name | simple-icons slug ("?" = auto by name, "-" = none) | domain | docs URL | key-management URL | key prefixes (~ = weak: only a hint; full formats: ServiceCatalog+Patterns.swift) | env var names | category
 # ---------- KI ----------
 openai|OpenAI|?|openai.com|https://platform.openai.com/docs|https://platform.openai.com/api-keys|sk-proj-,sk-svcacct-,sk-admin-,~sk-|OPENAI_API_KEY,OPENAI_KEY|ai
-anthropic|Anthropic (Claude)|anthropic|anthropic.com|https://docs.anthropic.com|https://console.anthropic.com/settings/keys|sk-ant-|ANTHROPIC_API_KEY,CLAUDE_API_KEY|ai
+anthropic|Anthropic (Claude)|anthropic|anthropic.com|https://docs.anthropic.com|https://console.anthropic.com/settings/keys|sk-ant-|ANTHROPIC_API_KEY,CLAUDE_API_KEY,ANTHROPIC_AUTH_TOKEN,CLAUDE_CODE_OAUTH_TOKEN|ai
 groq|Groq|-|groq.com|https://console.groq.com/docs|https://console.groq.com/keys|gsk_|GROQ_API_KEY|ai
-gemini|Google Gemini|googlegemini|ai.google.dev|https://ai.google.dev/gemini-api/docs|https://aistudio.google.com/apikey||GEMINI_API_KEY,GOOGLE_AI_API_KEY|ai
+gemini|Google Gemini|googlegemini|ai.google.dev|https://ai.google.dev/gemini-api/docs|https://aistudio.google.com/apikey|~AIza|GEMINI_API_KEY,GOOGLE_AI_API_KEY,GOOGLE_GENERATIVE_AI_API_KEY|ai
 mistral|Mistral AI|mistralai|mistral.ai|https://docs.mistral.ai|https://console.mistral.ai/api-keys||MISTRAL_API_KEY|ai
 xai|xAI (Grok)|x|x.ai|https://docs.x.ai|https://console.x.ai|xai-|XAI_API_KEY,GROK_API_KEY|ai
 deepseek|DeepSeek|deepseek|deepseek.com|https://api-docs.deepseek.com|https://platform.deepseek.com/api_keys||DEEPSEEK_API_KEY|ai
 perplexity|Perplexity|perplexity|perplexity.ai|https://docs.perplexity.ai|https://www.perplexity.ai/settings/api|pplx-|PERPLEXITY_API_KEY,PPLX_API_KEY|ai
 openrouter|OpenRouter|openrouter|openrouter.ai|https://openrouter.ai/docs|https://openrouter.ai/settings/keys|sk-or-v1-,sk-or-|OPENROUTER_API_KEY|ai
 cohere|Cohere|-|cohere.com|https://docs.cohere.com|https://dashboard.cohere.com/api-keys||COHERE_API_KEY,CO_API_KEY|ai
-huggingface|Hugging Face|huggingface|huggingface.co|https://huggingface.co/docs|https://huggingface.co/settings/tokens|hf_|HF_TOKEN,HUGGINGFACE_API_KEY,HUGGING_FACE_HUB_TOKEN,HUGGINGFACEHUB_API_TOKEN|ai
+huggingface|Hugging Face|huggingface|huggingface.co|https://huggingface.co/docs|https://huggingface.co/settings/tokens|hf_,api_org_|HF_TOKEN,HUGGINGFACE_API_KEY,HUGGING_FACE_HUB_TOKEN,HUGGINGFACEHUB_API_TOKEN|ai
 nvidia-nim|NVIDIA NIM|nvidia|build.nvidia.com|https://docs.api.nvidia.com|https://build.nvidia.com/settings/api-keys|nvapi-|NVIDIA_API_KEY,NGC_API_KEY,NIM_API_KEY|ai
 replicate|Replicate|replicate|replicate.com|https://replicate.com/docs|https://replicate.com/account/api-tokens|r8_|REPLICATE_API_TOKEN,REPLICATE_API_KEY|ai
-together|Together AI|-|together.ai|https://docs.together.ai|https://api.together.ai/settings/api-keys||TOGETHER_API_KEY|ai
+together|Together AI|-|together.ai|https://docs.together.ai|https://api.together.ai/settings/api-keys|tgp_v1_|TOGETHER_API_KEY|ai
 fireworks|Fireworks AI|-|fireworks.ai|https://docs.fireworks.ai|https://fireworks.ai/account/api-keys|fw_|FIREWORKS_API_KEY|ai
 cerebras|Cerebras|-|cerebras.ai|https://inference-docs.cerebras.ai|https://cloud.cerebras.ai|csk-|CEREBRAS_API_KEY|ai
 fal|fal.ai|-|fal.ai|https://docs.fal.ai|https://fal.ai/dashboard/keys||FAL_KEY,FAL_API_KEY|ai
@@ -29,17 +29,63 @@ pinecone|Pinecone|-|pinecone.io|https://docs.pinecone.io|https://app.pinecone.io
 weaviate|Weaviate|-|weaviate.io|https://weaviate.io/developers/weaviate|https://console.weaviate.cloud||WEAVIATE_API_KEY|db
 qdrant|Qdrant|qdrant|qdrant.tech|https://qdrant.tech/documentation|https://cloud.qdrant.io||QDRANT_API_KEY|db
 langsmith|LangSmith|langchain|smith.langchain.com|https://docs.smith.langchain.com|https://smith.langchain.com/settings|lsv2_|LANGSMITH_API_KEY,LANGCHAIN_API_KEY|ai
-langfuse|Langfuse|-|langfuse.com|https://langfuse.com/docs|https://cloud.langfuse.com|sk-lf-,pk-lf-|LANGFUSE_SECRET_KEY,LANGFUSE_PUBLIC_KEY|ai
-wandb|Weights & Biases|weightsandbiases|wandb.ai|https://docs.wandb.ai|https://wandb.ai/authorize||WANDB_API_KEY|ai
+langfuse|Langfuse|-|langfuse.com|https://langfuse.com/docs|https://cloud.langfuse.com|sk-lf-,pk-lf-|LANGFUSE_SECRET_KEY,LANGFUSE_PUBLIC_KEY,LANGFUSE_BASE_URL|ai
+wandb|Weights & Biases|weightsandbiases|wandb.ai|https://docs.wandb.ai|https://wandb.ai/authorize|wandb_v1_|WANDB_API_KEY|ai
 modal|Modal|modal|modal.com|https://modal.com/docs|https://modal.com/settings/tokens|ak-,as-|MODAL_TOKEN_ID,MODAL_TOKEN_SECRET|cloud
 runpod|RunPod|-|runpod.io|https://docs.runpod.io|https://www.runpod.io/console/user/settings|rpa_|RUNPOD_API_KEY|cloud
 ollama|Ollama|ollama|ollama.com|https://docs.ollama.com|https://ollama.com/settings/keys||OLLAMA_API_KEY|ai
 azure-openai|Azure OpenAI|-|azure.microsoft.com|https://learn.microsoft.com/azure/ai-services/openai|https://portal.azure.com||AZURE_OPENAI_API_KEY,AZURE_OPENAI_KEY|ai
 vertex|Google Vertex AI|googlecloud|cloud.google.com|https://cloud.google.com/vertex-ai/docs|https://console.cloud.google.com/apis/credentials||VERTEX_API_KEY|ai
-bedrock|Amazon Bedrock|-|aws.amazon.com|https://docs.aws.amazon.com/bedrock|https://console.aws.amazon.com/bedrock||AWS_BEARER_TOKEN_BEDROCK|ai
+bedrock|Amazon Bedrock|-|aws.amazon.com|https://docs.aws.amazon.com/bedrock|https://console.aws.amazon.com/bedrock|ABSK,bedrock-api-key-|AWS_BEARER_TOKEN_BEDROCK|ai
 juice|Juice (MagicPath)|-|tryjuice.ai|https://api.tryjuice.ai|https://tryjuice.ai|ms_live_,ms_test_|JUICE_API_KEY|ai
 context7|Context7|-|context7.com|https://context7.com/docs|https://context7.com/dashboard|ctx7sk-|CONTEXT7_API_KEY|ai
-cursor|Cursor|cursor|cursor.com|https://docs.cursor.com|https://cursor.com/settings||CURSOR_API_KEY|dev
+cursor|Cursor|cursor|cursor.com|https://docs.cursor.com|https://cursor.com/settings|crsr_|CURSOR_API_KEY|dev
+moonshot|Moonshot AI (Kimi)|kimi|moonshot.ai|https://platform.moonshot.ai/docs|https://platform.moonshot.ai/console/api-keys||MOONSHOT_API_KEY,KIMI_API_KEY|ai
+zhipu|Z.ai (GLM)|zdotai|z.ai|https://docs.z.ai|https://z.ai/manage-apikey/apikey-list||ZAI_API_KEY,ZHIPUAI_API_KEY,GLM_API_KEY|ai
+minimax|MiniMax|minimax|minimax.io|https://platform.minimax.io/docs|https://platform.minimax.io/user-center/basic-information/interface-key||MINIMAX_API_KEY,MINIMAX_GROUP_ID|ai
+qwen|Qwen (Alibaba Model Studio)|qwen|qwen.ai|https://www.alibabacloud.com/help/en/model-studio|https://bailian.console.alibabacloud.com||DASHSCOPE_API_KEY,QWEN_API_KEY|ai
+ai21|AI21 Labs|-|ai21.com|https://docs.ai21.com|https://studio.ai21.com/account/api-key||AI21_API_KEY|ai
+sambanova|SambaNova|-|sambanova.ai|https://docs.sambanova.ai|https://cloud.sambanova.ai/apis||SAMBANOVA_API_KEY|ai
+deepinfra|DeepInfra|-|deepinfra.com|https://deepinfra.com/docs|https://deepinfra.com/dash/api_keys||DEEPINFRA_API_KEY,DEEPINFRA_TOKEN,DEEPINFRA_API_TOKEN|ai
+novita|Novita AI|-|novita.ai|https://novita.ai/docs|https://novita.ai/settings/key-management||NOVITA_API_KEY|ai
+hyperbolic|Hyperbolic|-|hyperbolic.ai|https://docs.hyperbolic.xyz|https://app.hyperbolic.ai/settings/api-keys||HYPERBOLIC_API_KEY|ai
+nebius|Nebius Token Factory|-|nebius.com|https://docs.tokenfactory.nebius.com|https://tokenfactory.nebius.com||NEBIUS_API_KEY|ai
+baseten|Baseten|-|baseten.co|https://docs.baseten.co|https://app.baseten.co/settings/api_keys|b10_|BASETEN_API_KEY|ai
+siliconflow|SiliconFlow|-|siliconflow.com|https://docs.siliconflow.com|https://cloud.siliconflow.com/account/ak||SILICONFLOW_API_KEY|ai
+lambdalabs|Lambda Cloud|-|lambda.ai|https://docs.lambda.ai|https://cloud.lambda.ai/api-keys||LAMBDA_API_KEY,LAMBDA_CLOUD_API_KEY|ai
+venice|Venice AI|-|venice.ai|https://docs.venice.ai|https://venice.ai/settings/api||VENICE_API_KEY|ai
+bfl|Black Forest Labs (FLUX)|-|bfl.ai|https://docs.bfl.ai|https://dashboard.bfl.ai||BFL_API_KEY|ai
+ideogram|Ideogram|-|ideogram.ai|https://developer.ideogram.ai|https://ideogram.ai/manage-api||IDEOGRAM_API_KEY|ai
+leonardo|Leonardo.Ai|-|leonardo.ai|https://docs.leonardo.ai|https://app.leonardo.ai/api-access||LEONARDO_API_KEY|ai
+recraft|Recraft|-|recraft.ai|https://www.recraft.ai/docs|https://www.recraft.ai/profile/api||RECRAFT_API_KEY,RECRAFT_API_TOKEN|ai
+luma|Luma AI|-|lumalabs.ai|https://docs.lumalabs.ai|https://lumalabs.ai/api/keys||LUMAAI_API_KEY,LUMA_API_KEY|ai
+kling|Kling AI|-|klingai.com|https://app.klingai.com/global/dev/document-api|https://app.klingai.com/global/dev||KLING_ACCESS_KEY,KLING_SECRET_KEY,KLING_API_KEY|ai
+heygen|HeyGen|-|heygen.com|https://docs.heygen.com|https://app.heygen.com/settings||HEYGEN_API_KEY|ai
+synthesia|Synthesia|-|synthesia.io|https://docs.synthesia.io|https://app.synthesia.io||SYNTHESIA_API_KEY|ai
+d-id|D-ID|-|d-id.com|https://docs.d-id.com|https://studio.d-id.com/account-settings||DID_API_KEY,D_ID_API_KEY|ai
+hume|Hume AI|-|hume.ai|https://dev.hume.ai|https://platform.hume.ai/settings/keys||HUME_API_KEY,HUME_SECRET_KEY|ai
+cartesia|Cartesia|-|cartesia.ai|https://docs.cartesia.ai|https://play.cartesia.ai/keys|sk_car_|CARTESIA_API_KEY|ai
+speechmatics|Speechmatics|-|speechmatics.com|https://docs.speechmatics.com|https://portal.speechmatics.com||SPEECHMATICS_API_KEY|ai
+gladia|Gladia|-|gladia.io|https://docs.gladia.io|https://app.gladia.io||GLADIA_API_KEY|ai
+fishaudio|Fish Audio|fishaudio|fish.audio|https://docs.fish.audio|https://fish.audio/app/api-keys||FISH_API_KEY,FISH_AUDIO_API_KEY|ai
+livekit|LiveKit|livekit|livekit.io|https://docs.livekit.io|https://cloud.livekit.io||LIVEKIT_API_KEY,LIVEKIT_API_SECRET|ai
+vapi|Vapi|-|vapi.ai|https://docs.vapi.ai|https://dashboard.vapi.ai||VAPI_API_KEY,VAPI_PRIVATE_KEY,VAPI_PUBLIC_KEY|ai
+retell|Retell AI|-|retellai.com|https://docs.retellai.com|https://dashboard.retellai.com||RETELL_API_KEY|ai
+llamacloud|LlamaCloud (LlamaIndex)|-|llamaindex.ai|https://developers.llamaindex.ai|https://cloud.llamaindex.ai/api-key|llx-|LLAMA_CLOUD_API_KEY|ai
+unstructured|Unstructured|-|unstructured.io|https://docs.unstructured.io|https://platform.unstructured.io||UNSTRUCTURED_API_KEY|ai
+e2b|E2B|-|e2b.dev|https://e2b.dev/docs|https://e2b.dev/dashboard?tab=keys|e2b_|E2B_API_KEY|ai
+daytona|Daytona|-|daytona.io|https://www.daytona.io/docs|https://app.daytona.io/dashboard/keys|dtn_|DAYTONA_API_KEY|ai
+composio|Composio|-|composio.dev|https://docs.composio.dev|https://app.composio.dev||COMPOSIO_API_KEY|ai
+mem0|Mem0|-|mem0.ai|https://docs.mem0.ai|https://app.mem0.ai/dashboard/api-keys||MEM0_API_KEY|ai
+helicone|Helicone|-|helicone.ai|https://docs.helicone.ai|https://us.helicone.ai/settings/api-keys|sk-helicone-,pk-helicone-|HELICONE_API_KEY|ai
+portkey|Portkey|-|portkey.ai|https://portkey.ai/docs|https://app.portkey.ai/api-keys||PORTKEY_API_KEY|ai
+litellm|LiteLLM|-|litellm.ai|https://docs.litellm.ai|https://docs.litellm.ai/docs/proxy/virtual_keys||LITELLM_API_KEY,LITELLM_MASTER_KEY|ai
+braintrust|Braintrust|braintrust|braintrust.dev|https://www.braintrust.dev/docs|https://www.braintrust.dev/app/settings||BRAINTRUST_API_KEY|ai
+v0|v0 by Vercel|v0|v0.app|https://v0.app/docs|https://v0.app/chat/settings/keys|~v1:|V0_API_KEY|ai
+chroma|Chroma|-|trychroma.com|https://docs.trychroma.com|https://www.trychroma.com||CHROMA_API_KEY|ai
+meshy|Meshy|-|meshy.ai|https://docs.meshy.ai|https://www.meshy.ai/settings/api|msy_|MESHY_API_KEY|ai
+tripo|Tripo|-|tripo3d.ai|https://platform.tripo3d.ai/docs|https://platform.tripo3d.ai/api-keys|~tsk_|TRIPO_API_KEY|ai
+removebg|remove.bg|removedotbg|remove.bg|https://www.remove.bg/api|https://www.remove.bg/dashboard||REMOVE_BG_API_KEY,REMOVEBG_API_KEY|ai
 # ---------- Suche & Scraping ----------
 firecrawl|Firecrawl|-|firecrawl.dev|https://docs.firecrawl.dev|https://www.firecrawl.dev/app/api-keys|fc-|FIRECRAWL_API_KEY|search
 serpapi|SerpApi|-|serpapi.com|https://serpapi.com/search-api|https://serpapi.com/manage-api-key||SERPAPI_API_KEY,SERPAPI_KEY,SERP_API_KEY|search
@@ -53,22 +99,55 @@ browserbase|Browserbase|-|browserbase.com|https://docs.browserbase.com|https://w
 scrapingbee|ScrapingBee|-|scrapingbee.com|https://www.scrapingbee.com/documentation|https://app.scrapingbee.com/account/manage/api_key||SCRAPINGBEE_API_KEY|search
 brightdata|Bright Data|-|brightdata.com|https://docs.brightdata.com|https://brightdata.com/cp/setting/users||BRIGHTDATA_API_KEY,BRIGHT_DATA_API_KEY|search
 dataforseo|DataForSEO|-|dataforseo.com|https://docs.dataforseo.com|https://app.dataforseo.com/api-access||DATAFORSEO_LOGIN,DATAFORSEO_PASSWORD|search
+linkup|Linkup|-|linkup.so|https://docs.linkup.so|https://app.linkup.so/api-keys||LINKUP_API_KEY|search
+parallel-ai|Parallel AI|-|parallel.ai|https://docs.parallel.ai|https://platform.parallel.ai||PARALLEL_API_KEY|search
+youcom|You.com|-|you.com|https://docs.you.com|https://you.com/platform||YDC_API_KEY,YOU_API_KEY|search
+kagi|Kagi|kagi|kagi.com|https://help.kagi.com/kagi/api/overview.html|https://kagi.com/settings?p=api||KAGI_API_KEY|search
+scrapfly|Scrapfly|-|scrapfly.io|https://scrapfly.io/docs|https://scrapfly.io/dashboard|scp-live-,scp-test-|SCRAPFLY_API_KEY,SCRAPFLY_KEY|search
+zenrows|ZenRows|-|zenrows.com|https://docs.zenrows.com|https://app.zenrows.com||ZENROWS_API_KEY|search
+scraperapi|ScraperAPI|-|scraperapi.com|https://docs.scraperapi.com|https://dashboard.scraperapi.com||SCRAPERAPI_API_KEY,SCRAPERAPI_KEY,SCRAPER_API_KEY|search
+oxylabs|Oxylabs|-|oxylabs.io|https://developers.oxylabs.io|https://dashboard.oxylabs.io||OXYLABS_USERNAME,OXYLABS_PASSWORD|search
+browserless|Browserless|-|browserless.io|https://docs.browserless.io|https://account.browserless.io||BROWSERLESS_API_KEY,BROWSERLESS_TOKEN|search
+hunter|Hunter.io|-|hunter.io|https://hunter.io/api-documentation|https://hunter.io/api-keys||HUNTER_API_KEY|search
+apollo-io|Apollo.io|-|apollo.io|https://docs.apollo.io|https://app.apollo.io||APOLLO_API_KEY|search
+ahrefs|Ahrefs|-|ahrefs.com|https://docs.ahrefs.com|https://app.ahrefs.com/account/api-keys||AHREFS_API_KEY|search
+semrush|Semrush|semrush|semrush.com|https://developer.semrush.com/api/|https://www.semrush.com/accounts/subscription-info/api-units/||SEMRUSH_API_KEY|search
+newsapi|NewsAPI|-|newsapi.org|https://newsapi.org/docs|https://newsapi.org/account||NEWSAPI_KEY,NEWS_API_KEY,NEWSAPI_API_KEY|search
+consensus|Consensus|-|consensus.app|https://docs.consensus.app|https://consensus.app/home/api/||CONSENSUS_API_KEY|search
+semanticscholar|Semantic Scholar|semanticscholar|semanticscholar.org|https://api.semanticscholar.org/api-docs/|https://www.semanticscholar.org/product/api||SEMANTIC_SCHOLAR_API_KEY,S2_API_KEY|search
+elsevier|Elsevier / Scopus|elsevier|elsevier.com|https://dev.elsevier.com|https://dev.elsevier.com/apikey/manage||ELSEVIER_API_KEY,SCOPUS_API_KEY|search
 # ---------- Zahlung ----------
-stripe|Stripe|stripe|stripe.com|https://docs.stripe.com|https://dashboard.stripe.com/apikeys|sk_live_,sk_test_,pk_live_,pk_test_,rk_live_,rk_test_,whsec_|STRIPE_SECRET_KEY,STRIPE_API_KEY,STRIPE_PUBLISHABLE_KEY,STRIPE_WEBHOOK_SECRET|pay
+stripe|Stripe|stripe|stripe.com|https://docs.stripe.com|https://dashboard.stripe.com/apikeys|sk_live_,sk_test_,pk_live_,pk_test_,rk_live_,rk_test_,whsec_,sk_org_|STRIPE_SECRET_KEY,STRIPE_API_KEY,STRIPE_PUBLISHABLE_KEY,STRIPE_WEBHOOK_SECRET|pay
 mollie|Mollie|-|mollie.com|https://docs.mollie.com|https://my.mollie.com/dashboard/developers/api-keys|~live_,~test_,access_|MOLLIE_API_KEY,MOLLIE_ACCESS_TOKEN|pay
 paypal|PayPal|paypal|paypal.com|https://developer.paypal.com/docs|https://developer.paypal.com/dashboard/applications||PAYPAL_CLIENT_ID,PAYPAL_CLIENT_SECRET,PAYPAL_SECRET|pay
 paddle|Paddle|paddle|paddle.com|https://developer.paddle.com|https://vendors.paddle.com/authentication-v2|pdl_live_,pdl_sdbx_|PADDLE_API_KEY|pay
 lemonsqueezy|Lemon Squeezy|lemonsqueezy|lemonsqueezy.com|https://docs.lemonsqueezy.com|https://app.lemonsqueezy.com/settings/api||LEMONSQUEEZY_API_KEY|pay
 adyen|Adyen|adyen|adyen.com|https://docs.adyen.com|https://ca-test.adyen.com|AQE|ADYEN_API_KEY|pay
-square|Square|square|squareup.com|https://developer.squareup.com/docs|https://developer.squareup.com/apps|EAAA,sq0atp-,sq0csp-|SQUARE_ACCESS_TOKEN|pay
-sumup|SumUp|sumup|sumup.com|https://developer.sumup.com|https://me.sumup.com/developers|sup_sk_|SUMUP_API_KEY|pay
-klarna|Klarna|klarna|klarna.com|https://docs.klarna.com|https://portal.klarna.com||KLARNA_API_KEY|pay
+square|Square|square|squareup.com|https://developer.squareup.com/docs|https://developer.squareup.com/apps|EAAA,sq0atp-,sq0csp-,sandbox-sq0|SQUARE_ACCESS_TOKEN|pay
+sumup|SumUp|sumup|sumup.com|https://developer.sumup.com|https://me.sumup.com/developers|sup_sk_,sup_pk_|SUMUP_API_KEY|pay
+klarna|Klarna|klarna|klarna.com|https://docs.klarna.com|https://portal.klarna.com|klarna_live_,klarna_test_|KLARNA_API_KEY,KLARNA_API_PASSWORD,KLARNA_USERNAME|pay
 wise|Wise|wise|wise.com|https://docs.wise.com|https://wise.com/settings/api-tokens||WISE_API_TOKEN|pay
 revolut|Revolut Business|revolut|revolut.com|https://developer.revolut.com|https://business.revolut.com/settings/api||REVOLUT_API_KEY|pay
 coinbase|Coinbase|coinbase|coinbase.com|https://docs.cdp.coinbase.com|https://portal.cdp.coinbase.com/access/api||COINBASE_API_KEY|pay
 gocardless|GoCardless|-|gocardless.com|https://developer.gocardless.com|https://manage.gocardless.com/developers|live_,sandbox_|GOCARDLESS_ACCESS_TOKEN|pay
 qonto|Qonto|-|qonto.com|https://docs.qonto.com|https://app.qonto.com/settings/integrations||QONTO_API_KEY|pay
-plaid|Plaid|-|plaid.com|https://plaid.com/docs|https://dashboard.plaid.com/developers/keys||PLAID_CLIENT_ID,PLAID_SECRET|pay
+plaid|Plaid|-|plaid.com|https://plaid.com/docs|https://dashboard.plaid.com/developers/keys|access-production-,access-sandbox-|PLAID_CLIENT_ID,PLAID_SECRET|pay
+revenuecat|RevenueCat|revenuecat|revenuecat.com|https://www.revenuecat.com/docs|https://app.revenuecat.com|appl_,goog_|REVENUECAT_API_KEY,REVENUECAT_SECRET_KEY|pay
+polar|Polar|-|polar.sh|https://polar.sh/docs|https://polar.sh/settings|polar_oat_,polar_pat_,polar_at_,polar_rt_,polar_cst_,polar_mst_,polar_whs_|POLAR_ACCESS_TOKEN,POLAR_WEBHOOK_SECRET|pay
+creem|Creem|-|creem.io|https://docs.creem.io|https://www.creem.io/dashboard/developers|creem_|CREEM_API_KEY|pay
+chargebee|Chargebee|-|chargebee.com|https://apidocs.chargebee.com/docs/api|https://app.chargebee.com||CHARGEBEE_API_KEY|pay
+braintree|Braintree|braintree|braintreepayments.com|https://developer.paypal.com/braintree/docs|https://www.braintreegateway.com/login|access_token$production$,access_token$sandbox$|BRAINTREE_PRIVATE_KEY,BRAINTREE_PUBLIC_KEY,BRAINTREE_MERCHANT_ID|pay
+unzer|Unzer|-|unzer.com|https://docs.unzer.com|https://insights.unzer.com|s-priv-,p-priv-,s-pub-,p-pub-|UNZER_PRIVATE_KEY,UNZER_PUBLIC_KEY|pay
+payone|PAYONE|-|payone.com|https://docs.payone.com|https://pmi.pay1.de||PAYONE_PORTAL_KEY,PAYONE_KEY|pay
+checkoutcom|Checkout.com|-|checkout.com|https://www.checkout.com/docs|https://dashboard.checkout.com/developers/keys|sk_sbox_,pk_sbox_|CKO_SECRET_KEY,CHECKOUT_SECRET_KEY,CKO_PUBLIC_KEY|pay
+razorpay|Razorpay|razorpay|razorpay.com|https://razorpay.com/docs/|https://dashboard.razorpay.com/app/website-app-settings/api-keys|rzp_live_,rzp_test_|RAZORPAY_KEY_ID,RAZORPAY_KEY_SECRET|pay
+mercadopago|Mercado Pago|mercadopago|mercadopago.com|https://www.mercadopago.com/developers/en/docs|https://www.mercadopago.com/developers/panel/app|APP_USR-|MERCADOPAGO_ACCESS_TOKEN,MP_ACCESS_TOKEN|pay
+paystack|Paystack|-|paystack.com|https://paystack.com/docs/|https://dashboard.paystack.com/#/settings/developers|~sk_live_,~sk_test_,~pk_live_,~pk_test_|PAYSTACK_SECRET_KEY,PAYSTACK_PUBLIC_KEY|pay
+flutterwave|Flutterwave|-|flutterwave.com|https://developer.flutterwave.com|https://app.flutterwave.com/dashboard/settings/apis|FLWSECK,FLWPUBK|FLW_SECRET_KEY,FLUTTERWAVE_SECRET_KEY,FLW_PUBLIC_KEY|pay
+gumroad|Gumroad|gumroad|gumroad.com|https://gumroad.com/api|https://gumroad.com/settings/advanced||GUMROAD_ACCESS_TOKEN|pay
+ebay|eBay|ebay|ebay.com|https://developer.ebay.com/docs|https://developer.ebay.com/my/keys||EBAY_CLIENT_ID,EBAY_CLIENT_SECRET,EBAY_APP_ID,EBAY_CERT_ID|pay
+etsy|Etsy|etsy|etsy.com|https://developers.etsy.com/documentation/|https://www.etsy.com/developers/your-apps||ETSY_API_KEY|pay
+amazon-sp|Amazon Seller (SP-API)|-|sellercentral.amazon.com|https://developer-docs.amazon.com/sp-api/|https://sellercentral.amazon.com/sellingpartner/developerconsole|amzn1.application-oa2-client.,amzn1.oa2-cs.|SP_API_CLIENT_ID,SP_API_CLIENT_SECRET,SP_API_REFRESH_TOKEN|pay
 # ---------- Finanzdaten & Trading ----------
 fmp|Financial Modeling Prep|-|financialmodelingprep.com|https://site.financialmodelingprep.com/developer/docs|https://site.financialmodelingprep.com/developer/docs/dashboard||FMP_API_KEY,FINANCIAL_MODELING_PREP_API_KEY|finance
 alpaca|Alpaca|-|alpaca.markets|https://docs.alpaca.markets|https://app.alpaca.markets/paper/dashboard/overview|PK,AK|APCA_API_KEY_ID,APCA_API_SECRET_KEY,ALPACA_API_KEY,ALPACA_SECRET_KEY|finance
@@ -85,22 +164,36 @@ kraken|Kraken|-|kraken.com|https://docs.kraken.com|https://pro.kraken.com/app/se
 coingecko|CoinGecko|-|coingecko.com|https://docs.coingecko.com|https://www.coingecko.com/en/developers/dashboard|CG-|COINGECKO_API_KEY|finance
 coinmarketcap|CoinMarketCap|coinmarketcap|coinmarketcap.com|https://coinmarketcap.com/api/documentation/v1|https://pro.coinmarketcap.com/account||CMC_API_KEY,COINMARKETCAP_API_KEY|finance
 fred|FRED (St. Louis Fed)|-|fred.stlouisfed.org|https://fred.stlouisfed.org/docs/api/fred|https://fredaccount.stlouisfed.org/apikeys||FRED_API_KEY|finance
-stocklake|Stocklake|-|stocklake.com|https://stocklake.com|https://stocklake.com||STOCKLAKE_API_KEY|finance
+stocklake|Stocklake|-|stocklake.dev|https://stocklake.dev/docs|https://stocklake.dev||STOCKLAKE_API_KEY|finance
 stocktwits|Stocktwits|-|stocktwits.com|https://api.stocktwits.com/developers/docs|https://api.stocktwits.com/developers||STOCKTWITS_API_KEY|finance
+databento|Databento|-|databento.com|https://databento.com/docs|https://databento.com/portal/keys||DATABENTO_API_KEY|finance
+nasdaq|Nasdaq Data Link|-|data.nasdaq.com|https://data.nasdaq.com/tools/api|https://data.nasdaq.com/account/profile||NASDAQ_DATA_LINK_API_KEY,QUANDL_API_KEY|finance
+tradier|Tradier|-|tradier.com|https://docs.tradier.com|https://web.tradier.com/user/api||TRADIER_API_KEY,TRADIER_ACCESS_TOKEN|finance
+trading212|Trading 212|-|trading212.com|https://docs.trading212.com/api|https://app.trading212.com||TRADING212_API_KEY,T212_API_KEY|finance
+oanda|OANDA|-|oanda.com|https://developer.oanda.com|https://hub.oanda.com||OANDA_API_KEY,OANDA_API_TOKEN|finance
+schwab|Charles Schwab|-|schwab.com|https://developer.schwab.com|https://developer.schwab.com/dashboard/apps||SCHWAB_APP_KEY,SCHWAB_APP_SECRET|finance
+bitpanda|Bitpanda|-|bitpanda.com|https://developers.bitpanda.com|https://web.bitpanda.com/apikey||BITPANDA_API_KEY|finance
+bitvavo|Bitvavo|-|bitvavo.com|https://docs.bitvavo.com|https://account.bitvavo.com/user/api||BITVAVO_API_KEY,BITVAVO_API_SECRET|finance
+bybit|Bybit|-|bybit.com|https://bybit-exchange.github.io/docs/|https://www.bybit.com/app/user/api-management||BYBIT_API_KEY,BYBIT_API_SECRET|finance
+okx|OKX|okx|okx.com|https://www.okx.com/docs-v5/en/|https://www.okx.com/account/my-api||OKX_API_KEY,OKX_SECRET_KEY,OKX_PASSPHRASE|finance
+kucoin|KuCoin|kucoin|kucoin.com|https://www.kucoin.com/docs-new|https://www.kucoin.com/account/api||KUCOIN_API_KEY,KUCOIN_API_SECRET|finance
+alchemy|Alchemy|alchemy|alchemy.com|https://www.alchemy.com/docs|https://dashboard.alchemy.com/apps||ALCHEMY_API_KEY|finance
+infura|Infura (MetaMask)|-|infura.io|https://docs.metamask.io/services/|https://app.infura.io||INFURA_API_KEY,INFURA_PROJECT_ID|finance
+etherscan|Etherscan|-|etherscan.io|https://docs.etherscan.io|https://etherscan.io/apidashboard||ETHERSCAN_API_KEY|finance
 # ---------- Cloud, Hosting & Server ----------
-cloudflare|Cloudflare|cloudflare|cloudflare.com|https://developers.cloudflare.com|https://dash.cloudflare.com/profile/api-tokens||CLOUDFLARE_API_TOKEN,CF_API_TOKEN,CLOUDFLARE_API_KEY,CF_API_KEY|cloud
+cloudflare|Cloudflare|cloudflare|cloudflare.com|https://developers.cloudflare.com|https://dash.cloudflare.com/profile/api-tokens|cfut_,cfat_,cfk_,v1.0-,0x4AAAAAA|CLOUDFLARE_API_TOKEN,CF_API_TOKEN,CLOUDFLARE_API_KEY,CF_API_KEY,R2_ACCESS_KEY_ID,R2_SECRET_ACCESS_KEY,TURNSTILE_SECRET_KEY|cloud
 hetzner|Hetzner|hetzner|hetzner.com|https://docs.hetzner.cloud|https://console.hetzner.cloud||HCLOUD_TOKEN,HETZNER_API_TOKEN,HETZNER_TOKEN|cloud
 hetrix|HetrixTools|-|hetrixtools.com|https://docs.hetrixtools.com|https://hetrixtools.com/dashboard/account/api/||HETRIX_API_KEY,HETRIXTOOLS_API_KEY|monitor
 keyhelp|KeyHelp|-|keyhelp.de|https://app.swaggerhub.com/apis-docs/keyhelp/keyhelp-api|https://www.keyhelp.de||KEYHELP_API_KEY|cloud
 aws|Amazon Web Services|-|aws.amazon.com|https://docs.aws.amazon.com|https://console.aws.amazon.com/iam/home#/security_credentials|AKIA,ASIA|AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN|cloud
 gcp|Google Cloud|googlecloud|cloud.google.com|https://cloud.google.com/docs|https://console.cloud.google.com/apis/credentials|AIza|GOOGLE_API_KEY,GOOGLE_CLOUD_API_KEY,GCP_API_KEY|cloud
 azure|Microsoft Azure|-|azure.microsoft.com|https://learn.microsoft.com/azure|https://portal.azure.com||AZURE_CLIENT_SECRET,AZURE_SUBSCRIPTION_KEY|cloud
-digitalocean|DigitalOcean|digitalocean|digitalocean.com|https://docs.digitalocean.com|https://cloud.digitalocean.com/account/api/tokens|dop_v1_,doo_v1_|DIGITALOCEAN_TOKEN,DIGITALOCEAN_ACCESS_TOKEN,DO_TOKEN|cloud
-vercel|Vercel|vercel|vercel.com|https://vercel.com/docs|https://vercel.com/account/tokens||VERCEL_TOKEN,VERCEL_API_TOKEN|cloud
+digitalocean|DigitalOcean|digitalocean|digitalocean.com|https://docs.digitalocean.com|https://cloud.digitalocean.com/account/api/tokens|dop_v1_,doo_v1_,dor_v1_|DIGITALOCEAN_TOKEN,DIGITALOCEAN_ACCESS_TOKEN,DO_TOKEN|cloud
+vercel|Vercel|vercel|vercel.com|https://vercel.com/docs|https://vercel.com/account/tokens|vcp_,vca_,vcr_,vci_,vck_|VERCEL_TOKEN,VERCEL_API_TOKEN,AI_GATEWAY_API_KEY,BLOB_READ_WRITE_TOKEN|cloud
 netlify|Netlify|netlify|netlify.com|https://docs.netlify.com|https://app.netlify.com/user/applications|nfp_|NETLIFY_AUTH_TOKEN,NETLIFY_TOKEN|cloud
 render|Render|render|render.com|https://render.com/docs|https://dashboard.render.com/u/settings#api-keys|rnd_|RENDER_API_KEY|cloud
 railway|Railway|railway|railway.com|https://docs.railway.com|https://railway.com/account/tokens||RAILWAY_TOKEN,RAILWAY_API_TOKEN|cloud
-flyio|Fly.io|flydotio|fly.io|https://fly.io/docs|https://fly.io/user/personal_access_tokens|fo1_,FlyV1|FLY_API_TOKEN,FLY_ACCESS_TOKEN|cloud
+flyio|Fly.io|flydotio|fly.io|https://fly.io/docs|https://fly.io/user/personal_access_tokens|fo1_,FlyV1,fm2_|FLY_API_TOKEN,FLY_ACCESS_TOKEN|cloud
 heroku|Heroku|-|heroku.com|https://devcenter.heroku.com|https://dashboard.heroku.com/account/applications|HRKU-|HEROKU_API_KEY|cloud
 linode|Akamai Linode|-|linode.com|https://techdocs.akamai.com/linode-api|https://cloud.linode.com/profile/tokens||LINODE_TOKEN,LINODE_API_TOKEN|cloud
 vultr|Vultr|vultr|vultr.com|https://www.vultr.com/api|https://my.vultr.com/settings/#settingsapi||VULTR_API_KEY|cloud
@@ -114,23 +207,62 @@ porkbun|Porkbun|porkbun|porkbun.com|https://porkbun.com/api/json/v3/documentatio
 namecheap|Namecheap|namecheap|namecheap.com|https://www.namecheap.com/support/api/intro|https://ap.www.namecheap.com/settings/tools/apiaccess||NAMECHEAP_API_KEY|cloud
 godaddy|GoDaddy|godaddy|godaddy.com|https://developer.godaddy.com/doc|https://developer.godaddy.com/keys||GODADDY_API_KEY,GODADDY_API_SECRET|cloud
 supabase|Supabase|supabase|supabase.com|https://supabase.com/docs|https://supabase.com/dashboard/account/tokens|sbp_,sb_secret_,sb_publishable_|SUPABASE_KEY,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_ACCESS_TOKEN,SUPABASE_SECRET_KEY|db
-firebase|Firebase|firebase|firebase.google.com|https://firebase.google.com/docs|https://console.firebase.google.com||FIREBASE_API_KEY,FIREBASE_TOKEN|db
+firebase|Firebase|firebase|firebase.google.com|https://firebase.google.com/docs|https://console.firebase.google.com|~AIza|FIREBASE_API_KEY,FIREBASE_TOKEN,FCM_SERVER_KEY|db
 neon|Neon|neon|neon.tech|https://neon.tech/docs|https://console.neon.tech/app/settings/api-keys|napi_|NEON_API_KEY|db
-planetscale|PlanetScale|planetscale|planetscale.com|https://planetscale.com/docs|https://app.planetscale.com|pscale_tkn_,pscale_pw_|PLANETSCALE_SERVICE_TOKEN|db
-mongodb|MongoDB Atlas|mongodb|mongodb.com|https://www.mongodb.com/docs/atlas|https://cloud.mongodb.com||MONGODB_URI,MONGO_URL,MONGODB_API_KEY|db
+planetscale|PlanetScale|planetscale|planetscale.com|https://planetscale.com/docs|https://app.planetscale.com|pscale_tkn_,pscale_pw_,pscale_oauth_|PLANETSCALE_SERVICE_TOKEN|db
+mongodb|MongoDB Atlas|mongodb|mongodb.com|https://www.mongodb.com/docs/atlas|https://cloud.mongodb.com||MONGODB_URI,MONGO_URL,MONGODB_API_KEY,MONGODB_URL|db
 upstash|Upstash|upstash|upstash.com|https://upstash.com/docs|https://console.upstash.com/account/api||UPSTASH_REDIS_REST_TOKEN,UPSTASH_API_KEY|db
 redis|Redis Cloud|redis|redis.io|https://redis.io/docs|https://cloud.redis.io||REDIS_URL,REDIS_PASSWORD|db
-turso|Turso|turso|turso.tech|https://docs.turso.tech|https://app.turso.tech||TURSO_AUTH_TOKEN,TURSO_API_TOKEN|db
+turso|Turso|turso|turso.tech|https://docs.turso.tech|https://app.turso.tech||TURSO_AUTH_TOKEN,TURSO_API_TOKEN,TURSO_DATABASE_URL|db
 convex|Convex|convex|convex.dev|https://docs.convex.dev|https://dashboard.convex.dev||CONVEX_DEPLOY_KEY|db
 algolia|Algolia|algolia|algolia.com|https://www.algolia.com/doc|https://dashboard.algolia.com/account/api-keys||ALGOLIA_API_KEY,ALGOLIA_ADMIN_KEY,ALGOLIA_APP_ID|db
 airtable|Airtable|airtable|airtable.com|https://airtable.com/developers/web/api|https://airtable.com/create/tokens|pat|AIRTABLE_API_KEY,AIRTABLE_TOKEN|db
 notion|Notion|notion|notion.so|https://developers.notion.com|https://www.notion.so/my-integrations|ntn_,secret_|NOTION_API_KEY,NOTION_TOKEN|tools
+hostinger|Hostinger|hostinger|hostinger.com|https://developers.hostinger.com|https://hpanel.hostinger.com/profile/api||HOSTINGER_API_TOKEN,HOSTINGER_API_KEY|cloud
+contabo|Contabo|contabo|contabo.com|https://api.contabo.com|https://my.contabo.com/api/details||CONTABO_CLIENT_ID,CONTABO_CLIENT_SECRET|cloud
+coolify|Coolify|coolify|coolify.io|https://coolify.io/docs|https://app.coolify.io/security/api-tokens||COOLIFY_API_TOKEN,COOLIFY_TOKEN|cloud
+plesk|Plesk|plesk|plesk.com|https://docs.plesk.com|https://docs.plesk.com||PLESK_API_KEY|cloud
+proxmox|Proxmox VE|proxmox|proxmox.com|https://pve.proxmox.com/wiki/Proxmox_VE_API|https://pve.proxmox.com/wiki/User_Management|PVEAPIToken=|PROXMOX_TOKEN_ID,PROXMOX_TOKEN_SECRET,PROXMOX_VE_API_TOKEN|cloud
+synology|Synology|synology|synology.com|https://kb.synology.com|https://account.synology.com||SYNOLOGY_PASSWORD,SYNOLOGY_TOKEN|cloud
+inwx|INWX|-|inwx.de|https://www.inwx.de/en/help/apidoc|https://www.inwx.de||INWX_USERNAME,INWX_PASSWORD|cloud
+desec|deSEC|-|desec.io|https://desec.readthedocs.io|https://desec.io/tokens||DESEC_TOKEN|cloud
+gandi|Gandi|gandi|gandi.net|https://api.gandi.net/docs/|https://admin.gandi.net||GANDI_PAT_TOKEN,GANDI_API_KEY|cloud
+dnsimple|DNSimple|-|dnsimple.com|https://developer.dnsimple.com|https://dnsimple.com/user|dnsimple_|DNSIMPLE_TOKEN,DNSIMPLE_API_TOKEN|cloud
+bunny|bunny.net|bunnydotnet|bunny.net|https://docs.bunny.net|https://dash.bunny.net/account/api-key||BUNNY_API_KEY,BUNNY_STORAGE_PASSWORD|cloud
+fastly|Fastly|fastly|fastly.com|https://www.fastly.com/documentation/|https://manage.fastly.com/account/personal/tokens||FASTLY_API_TOKEN,FASTLY_API_KEY|cloud
+backblaze|Backblaze B2|backblaze|backblaze.com|https://www.backblaze.com/docs|https://secure.backblaze.com/app_keys.htm||B2_APPLICATION_KEY,B2_APPLICATION_KEY_ID|cloud
+wasabi|Wasabi|wasabi|wasabi.com|https://docs.wasabi.com|https://console.wasabisys.com||WASABI_ACCESS_KEY,WASABI_SECRET_KEY|cloud
+koyeb|Koyeb|koyeb|koyeb.com|https://www.koyeb.com/docs|https://app.koyeb.com/user/settings/api||KOYEB_TOKEN|cloud
+deno|Deno Deploy|deno|deno.com|https://docs.deno.com|https://dash.deno.com/account|ddp_,ddw_,ddo_|DENO_DEPLOY_TOKEN|cloud
+oracle|Oracle Cloud|-|oracle.com|https://docs.oracle.com/en-us/iaas/Content/home.htm|https://cloud.oracle.com|ocid1.|OCI_USER_OCID,OCI_TENANCY_OCID,OCI_FINGERPRINT|cloud
+ibmcloud|IBM Cloud / watsonx|-|ibm.com|https://cloud.ibm.com/docs|https://cloud.ibm.com/iam/apikeys||IBM_CLOUD_API_KEY,IBMCLOUD_API_KEY,WATSONX_API_KEY,WATSONX_APIKEY|cloud
+alibabacloud|Alibaba Cloud|alibabacloud|alibabacloud.com|https://www.alibabacloud.com/help|https://ram.console.alibabacloud.com|LTAI|ALIBABA_CLOUD_ACCESS_KEY_ID,ALIBABA_CLOUD_ACCESS_KEY_SECRET,ALIYUN_ACCESS_KEY_ID|cloud
+postgres|PostgreSQL|postgresql|postgresql.org|https://www.postgresql.org/docs/|https://www.postgresql.org/docs/||POSTGRES_URL,POSTGRES_PASSWORD,PGPASSWORD|db
+mysql|MySQL / MariaDB|mysql|mysql.com|https://dev.mysql.com/doc/|https://dev.mysql.com/doc/||MYSQL_PASSWORD,MYSQL_ROOT_PASSWORD,MYSQL_URL,MARIADB_PASSWORD|db
+prisma|Prisma|prisma|prisma.io|https://www.prisma.io/docs|https://console.prisma.io||PRISMA_API_KEY|db
+appwrite|Appwrite|appwrite|appwrite.io|https://appwrite.io/docs|https://cloud.appwrite.io|~standard_|APPWRITE_API_KEY|db
+pocketbase|PocketBase|pocketbase|pocketbase.io|https://pocketbase.io/docs/|https://pocketbase.io/docs/||POCKETBASE_TOKEN,POCKETBASE_ADMIN_PASSWORD|db
+cockroachdb|CockroachDB|cockroachlabs|cockroachlabs.com|https://www.cockroachlabs.com/docs/|https://cockroachlabs.cloud|CCDB1_|COCKROACH_API_KEY,COCKROACH_DATABASE_URL|db
+clickhouse|ClickHouse Cloud|clickhouse|clickhouse.com|https://clickhouse.com/docs|https://console.clickhouse.cloud||CLICKHOUSE_PASSWORD,CLICKHOUSE_API_KEY|db
+databricks|Databricks|databricks|databricks.com|https://docs.databricks.com|https://accounts.cloud.databricks.com|dapi|DATABRICKS_TOKEN|db
+snowflake|Snowflake|snowflake|snowflake.com|https://docs.snowflake.com|https://app.snowflake.com||SNOWFLAKE_PASSWORD,SNOWFLAKE_TOKEN|db
+elastic|Elastic Cloud|elastic|elastic.co|https://www.elastic.co/docs|https://cloud.elastic.co|essu_|ELASTIC_API_KEY,ELASTICSEARCH_API_KEY,ELASTIC_PASSWORD|db
+meilisearch|Meilisearch|meilisearch|meilisearch.com|https://www.meilisearch.com/docs|https://cloud.meilisearch.com||MEILISEARCH_API_KEY,MEILI_MASTER_KEY|db
+typesense|Typesense|-|typesense.org|https://typesense.org/docs/|https://cloud.typesense.org||TYPESENSE_API_KEY|db
+influxdb|InfluxDB|influxdb|influxdata.com|https://docs.influxdata.com|https://cloud2.influxdata.com||INFLUXDB_TOKEN,INFLUX_TOKEN|db
+tinybird|Tinybird|-|tinybird.co|https://www.tinybird.co/docs|https://cloud.tinybird.co|p.eyJ|TINYBIRD_TOKEN,TB_TOKEN|db
+xata|Xata|-|xata.io|https://xata.io/docs|https://console.xata.io|xau_|XATA_API_KEY|db
+zilliz|Zilliz / Milvus|zilliz|zilliz.com|https://docs.zilliz.com|https://cloud.zilliz.com||ZILLIZ_API_KEY,MILVUS_TOKEN|db
+hasura|Hasura|hasura|hasura.io|https://hasura.io/docs/|https://cloud.hasura.io||HASURA_GRAPHQL_ADMIN_SECRET|db
+rabbitmq|RabbitMQ|rabbitmq|rabbitmq.com|https://www.rabbitmq.com/docs|https://www.rabbitmq.com/docs||RABBITMQ_URL,AMQP_URL,RABBITMQ_PASSWORD|db
+baserow|Baserow|baserow|baserow.io|https://baserow.io/docs/index|https://baserow.io/dashboard||BASEROW_TOKEN,BASEROW_API_KEY|db
+nocodb|NocoDB|-|nocodb.com|https://nocodb.com/docs/product-docs|https://app.nocodb.com||NOCODB_API_TOKEN,NC_TOKEN|db
 # ---------- Dev-Tools ----------
 github|GitHub|github|github.com|https://docs.github.com|https://github.com/settings/tokens|ghp_,github_pat_,gho_,ghs_,ghu_,ghr_|GITHUB_TOKEN,GH_TOKEN,GITHUB_PAT,GITHUB_API_KEY|dev
-gitlab|GitLab|gitlab|gitlab.com|https://docs.gitlab.com|https://gitlab.com/-/user_settings/personal_access_tokens|glpat-,gldt-,glrt-|GITLAB_TOKEN,GITLAB_PAT,CI_JOB_TOKEN|dev
-bitbucket|Bitbucket|bitbucket|bitbucket.org|https://developer.atlassian.com/cloud/bitbucket|https://bitbucket.org/account/settings/app-passwords|ATBB|BITBUCKET_TOKEN,BITBUCKET_APP_PASSWORD|dev
+gitlab|GitLab|gitlab|gitlab.com|https://docs.gitlab.com|https://gitlab.com/-/user_settings/personal_access_tokens|glpat-,gldt-,glrt-,glptt-,glcbt-,glsoat-,gloas-,glagent-,glft-,glimt-,GR1348941|GITLAB_TOKEN,GITLAB_PAT,CI_JOB_TOKEN|dev
+bitbucket|Bitbucket|bitbucket|bitbucket.org|https://developer.atlassian.com/cloud/bitbucket|https://bitbucket.org/account/settings/app-passwords|ATBB,ATCTT3xFfG|BITBUCKET_TOKEN,BITBUCKET_APP_PASSWORD|dev
 ngrok|ngrok|ngrok|ngrok.com|https://ngrok.com/docs|https://dashboard.ngrok.com/get-started/your-authtoken||NGROK_AUTHTOKEN,NGROK_API_KEY,NGROK_AUTH_TOKEN|dev
-docker|Docker Hub|docker|hub.docker.com|https://docs.docker.com|https://app.docker.com/settings/personal-access-tokens|dckr_pat_|DOCKER_TOKEN,DOCKERHUB_TOKEN,DOCKER_PASSWORD|dev
+docker|Docker Hub|docker|hub.docker.com|https://docs.docker.com|https://app.docker.com/settings/personal-access-tokens|dckr_pat_,dckr_oat_|DOCKER_TOKEN,DOCKERHUB_TOKEN,DOCKER_PASSWORD|dev
 npm|npm|npm|npmjs.com|https://docs.npmjs.com|https://www.npmjs.com/settings/~/tokens|npm_|NPM_TOKEN|dev
 pypi|PyPI|pypi|pypi.org|https://docs.pypi.org|https://pypi.org/manage/account/token|pypi-|PYPI_TOKEN,PYPI_API_TOKEN,TWINE_PASSWORD|dev
 expo|Expo|expo|expo.dev|https://docs.expo.dev|https://expo.dev/settings/access-tokens||EXPO_TOKEN|dev
@@ -140,52 +272,121 @@ sentry|Sentry|sentry|sentry.io|https://docs.sentry.io|https://sentry.io/settings
 posthog|PostHog|posthog|posthog.com|https://posthog.com/docs|https://us.posthog.com/settings/user-api-keys|phc_,phx_|POSTHOG_API_KEY,POSTHOG_KEY,NEXT_PUBLIC_POSTHOG_KEY|monitor
 datadog|Datadog|datadog|datadoghq.com|https://docs.datadoghq.com|https://app.datadoghq.com/organization-settings/api-keys||DD_API_KEY,DATADOG_API_KEY,DD_APP_KEY|monitor
 grafana|Grafana Cloud|grafana|grafana.com|https://grafana.com/docs|https://grafana.com/orgs|glsa_,glc_|GRAFANA_API_KEY,GRAFANA_TOKEN|monitor
-newrelic|New Relic|newrelic|newrelic.com|https://docs.newrelic.com|https://one.newrelic.com/api-keys|NRAK-|NEW_RELIC_API_KEY,NEW_RELIC_LICENSE_KEY|monitor
+newrelic|New Relic|newrelic|newrelic.com|https://docs.newrelic.com|https://one.newrelic.com/api-keys|NRAK-,NRII-,NRIQ-,NRBR-|NEW_RELIC_API_KEY,NEW_RELIC_LICENSE_KEY|monitor
 betterstack|Better Stack|betterstack|betterstack.com|https://betterstack.com/docs|https://betterstack.com/settings/global-api-tokens||BETTERSTACK_API_TOKEN,LOGTAIL_SOURCE_TOKEN|monitor
 uptimerobot|UptimeRobot|-|uptimerobot.com|https://uptimerobot.com/api|https://dashboard.uptimerobot.com/integrations|ur|UPTIMEROBOT_API_KEY|monitor
 statuscake|StatusCake|-|statuscake.com|https://developers.statuscake.com|https://app.statuscake.com/User.php||STATUSCAKE_API_KEY|monitor
 postman|Postman|postman|postman.com|https://learning.postman.com/docs|https://web.postman.co/settings/me/api-keys|PMAK-|POSTMAN_API_KEY|dev
-figma|Figma|figma|figma.com|https://www.figma.com/developers/api|https://www.figma.com/settings|figd_|FIGMA_TOKEN,FIGMA_ACCESS_TOKEN|dev
-linear|Linear|linear|linear.app|https://linear.app/developers|https://linear.app/settings/account/security|lin_api_|LINEAR_API_KEY|tools
+figma|Figma|figma|figma.com|https://www.figma.com/developers/api|https://www.figma.com/settings|figd_,figp_|FIGMA_TOKEN,FIGMA_ACCESS_TOKEN|dev
+linear|Linear|linear|linear.app|https://linear.app/developers|https://linear.app/settings/account/security|lin_api_,lin_oauth_,lin_wh_|LINEAR_API_KEY|tools
 jira|Jira / Atlassian|jira|atlassian.com|https://developer.atlassian.com/cloud/jira/platform/rest/v3|https://id.atlassian.com/manage-profile/security/api-tokens|ATATT|JIRA_API_TOKEN,ATLASSIAN_API_TOKEN,CONFLUENCE_API_TOKEN|tools
-clickup|ClickUp|clickup|clickup.com|https://developer.clickup.com|https://app.clickup.com/settings/apps|pk_|CLICKUP_API_KEY,CLICKUP_TOKEN|tools
+clickup|ClickUp|clickup|clickup.com|https://developer.clickup.com|https://app.clickup.com/settings/apps|~pk_|CLICKUP_API_KEY,CLICKUP_TOKEN|tools
 asana|Asana|asana|asana.com|https://developers.asana.com|https://app.asana.com/0/my-apps||ASANA_ACCESS_TOKEN,ASANA_TOKEN|tools
-trello|Trello|trello|trello.com|https://developer.atlassian.com/cloud/trello|https://trello.com/power-ups/admin||TRELLO_API_KEY,TRELLO_TOKEN|tools
+trello|Trello|trello|trello.com|https://developer.atlassian.com/cloud/trello|https://trello.com/power-ups/admin|ATTA|TRELLO_API_KEY,TRELLO_TOKEN|tools
 todoist|Todoist|todoist|todoist.com|https://developer.todoist.com|https://app.todoist.com/app/settings/integrations/developer||TODOIST_API_TOKEN|tools
 tailscale|Tailscale|tailscale|tailscale.com|https://tailscale.com/kb|https://login.tailscale.com/admin/settings/keys|tskey-|TAILSCALE_API_KEY,TS_AUTHKEY,TAILSCALE_AUTHKEY|dev
-terraform|Terraform Cloud|terraform|app.terraform.io|https://developer.hashicorp.com/terraform/cloud-docs|https://app.terraform.io/app/settings/tokens|.atlasv1.|TFE_TOKEN,TF_API_TOKEN|dev
-doppler|Doppler|-|doppler.com|https://docs.doppler.com|https://dashboard.doppler.com|dp.pt.,dp.st.,dp.ct.|DOPPLER_TOKEN|dev
+terraform|Terraform Cloud|terraform|app.terraform.io|https://developer.hashicorp.com/terraform/cloud-docs|https://app.terraform.io/app/settings/tokens||TFE_TOKEN,TF_API_TOKEN|dev
+doppler|Doppler|-|doppler.com|https://docs.doppler.com|https://dashboard.doppler.com|dp.pt.,dp.st.,dp.ct.,dp.sa.,dp.scim.,dp.audit.|DOPPLER_TOKEN|dev
 onepassword|1Password|1password|1password.com|https://developer.1password.com|https://my.1password.com/developer-tools|ops_|OP_SERVICE_ACCOUNT_TOKEN,OP_CONNECT_TOKEN|dev
 bitwarden|Bitwarden|bitwarden|bitwarden.com|https://bitwarden.com/help/public-api|https://vault.bitwarden.com||BWS_ACCESS_TOKEN,BW_CLIENTSECRET|dev
-cloudinary|Cloudinary|cloudinary|cloudinary.com|https://cloudinary.com/documentation|https://console.cloudinary.com/settings/api-keys||CLOUDINARY_URL,CLOUDINARY_API_KEY,CLOUDINARY_API_SECRET|dev
-mapbox|Mapbox|mapbox|mapbox.com|https://docs.mapbox.com|https://account.mapbox.com/access-tokens|pk.eyJ,sk.eyJ|MAPBOX_ACCESS_TOKEN,MAPBOX_TOKEN,NEXT_PUBLIC_MAPBOX_TOKEN|dev
-googlemaps|Google Maps Platform|googlemaps|developers.google.com|https://developers.google.com/maps/documentation|https://console.cloud.google.com/google/maps-apis/credentials||GOOGLE_MAPS_API_KEY|dev
+cloudinary|Cloudinary|cloudinary|cloudinary.com|https://cloudinary.com/documentation|https://console.cloudinary.com/settings/api-keys|cloudinary://|CLOUDINARY_URL,CLOUDINARY_API_KEY,CLOUDINARY_API_SECRET|dev
+mapbox|Mapbox|mapbox|mapbox.com|https://docs.mapbox.com|https://account.mapbox.com/access-tokens|pk.eyJ,sk.eyJ,tk.eyJ|MAPBOX_ACCESS_TOKEN,MAPBOX_TOKEN,NEXT_PUBLIC_MAPBOX_TOKEN|dev
+googlemaps|Google Maps Platform|googlemaps|developers.google.com|https://developers.google.com/maps/documentation|https://console.cloud.google.com/google/maps-apis/credentials|~AIza|GOOGLE_MAPS_API_KEY,NEXT_PUBLIC_GOOGLE_MAPS_API_KEY|dev
 openweather|OpenWeather|-|openweathermap.org|https://openweathermap.org/api|https://home.openweathermap.org/api_keys||OPENWEATHER_API_KEY,OPENWEATHERMAP_API_KEY|dev
 unsplash|Unsplash|unsplash|unsplash.com|https://unsplash.com/documentation|https://unsplash.com/oauth/applications||UNSPLASH_ACCESS_KEY|dev
 clerk|Clerk|clerk|clerk.com|https://clerk.com/docs|https://dashboard.clerk.com|~sk_live_,~sk_test_,~pk_live_,~pk_test_|CLERK_SECRET_KEY,NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY|dev
 auth0|Auth0|auth0|auth0.com|https://auth0.com/docs|https://manage.auth0.com||AUTH0_CLIENT_SECRET,AUTH0_CLIENT_ID|dev
 didit|Didit|-|didit.me|https://docs.didit.me|https://business.didit.me||DIDIT_API_KEY,DIDIT_CLIENT_SECRET|dev
+circleci|CircleCI|circleci|circleci.com|https://circleci.com/docs/|https://app.circleci.com/settings/user/tokens|CCIPAT_,CCIPRJ_|CIRCLECI_TOKEN,CIRCLE_TOKEN|dev
+buildkite|Buildkite|buildkite|buildkite.com|https://buildkite.com/docs|https://buildkite.com/user/api-access-tokens|bkua_|BUILDKITE_API_TOKEN,BUILDKITE_AGENT_TOKEN|dev
+codemagic|Codemagic|codemagic|codemagic.io|https://docs.codemagic.io|https://codemagic.io/teams||CODEMAGIC_API_TOKEN,CM_API_TOKEN|dev
+codecov|Codecov|codecov|codecov.io|https://docs.codecov.com|https://app.codecov.io||CODECOV_TOKEN|dev
+snyk|Snyk|snyk|snyk.io|https://docs.snyk.io|https://app.snyk.io/account|snyk_uat.,snyk_sat.|SNYK_TOKEN|dev
+sonar|SonarQube / SonarCloud|sonarqubecloud|sonarsource.com|https://docs.sonarsource.com|https://sonarcloud.io/account/security|sqp_,squ_,sqa_,sqco_|SONAR_TOKEN,SONARQUBE_TOKEN|dev
+sourcegraph|Sourcegraph|-|sourcegraph.com|https://sourcegraph.com/docs|https://sourcegraph.com/user/settings/tokens|sgp_,slk_|SRC_ACCESS_TOKEN,SOURCEGRAPH_TOKEN|dev
+jetbrains|JetBrains / YouTrack|jetbrains|jetbrains.com|https://www.jetbrains.com/help/|https://account.jetbrains.com|perm:|JETBRAINS_TOKEN,YOUTRACK_TOKEN|dev
+jfrog|JFrog Artifactory|jfrog|jfrog.com|https://jfrog.com/help|https://my.jfrog.com|AKCp,cmVmdGtu|ARTIFACTORY_API_KEY,JFROG_ACCESS_TOKEN|dev
+rubygems|RubyGems|rubygems|rubygems.org|https://guides.rubygems.org|https://rubygems.org/profile/api_keys|rubygems_|RUBYGEMS_API_KEY,GEM_HOST_API_KEY|dev
+cratesio|crates.io (Cargo)|rust|crates.io|https://doc.rust-lang.org/cargo/reference/publishing.html|https://crates.io/settings/tokens||CARGO_REGISTRY_TOKEN|dev
+nuget|NuGet|nuget|nuget.org|https://learn.microsoft.com/nuget/|https://www.nuget.org/account/apikeys||NUGET_API_KEY|dev
+pulumi|Pulumi|pulumi|pulumi.com|https://www.pulumi.com/docs/|https://app.pulumi.com/account/tokens|pul-|PULUMI_ACCESS_TOKEN|dev
+vault|HashiCorp Vault|vault|hashicorp.com|https://developer.hashicorp.com/vault/docs|https://portal.cloud.hashicorp.com|hvs.,hvb.,hvr.|VAULT_TOKEN|dev
+infisical|Infisical|-|infisical.com|https://infisical.com/docs|https://app.infisical.com||INFISICAL_TOKEN|dev
+launchdarkly|LaunchDarkly|-|launchdarkly.com|https://launchdarkly.com/docs/home|https://app.launchdarkly.com/settings/authorization||LAUNCHDARKLY_SDK_KEY,LAUNCHDARKLY_ACCESS_TOKEN|dev
+unkey|Unkey|-|unkey.com|https://www.unkey.com/docs|https://app.unkey.com|unkey_|UNKEY_ROOT_KEY|dev
+inngest|Inngest|-|inngest.com|https://www.inngest.com/docs|https://app.inngest.com|signkey-|INNGEST_SIGNING_KEY,INNGEST_EVENT_KEY|dev
+triggerdev|Trigger.dev|-|trigger.dev|https://trigger.dev/docs|https://cloud.trigger.dev|tr_dev_,tr_prod_,tr_stg_,tr_preview_,tr_pat_|TRIGGER_SECRET_KEY,TRIGGER_ACCESS_TOKEN|dev
+liveblocks|Liveblocks|-|liveblocks.io|https://liveblocks.io/docs|https://liveblocks.io/dashboard/apikeys|~sk_prod_,~sk_dev_,~pk_prod_,~pk_dev_|LIVEBLOCKS_SECRET_KEY|dev
+pusher|Pusher|pusher|pusher.com|https://pusher.com/docs/|https://dashboard.pusher.com||PUSHER_APP_KEY,PUSHER_SECRET,PUSHER_APP_SECRET,PUSHER_KEY|dev
+ably|Ably|-|ably.com|https://ably.com/docs|https://ably.com/accounts||ABLY_API_KEY|dev
+uploadthing|UploadThing|-|uploadthing.com|https://docs.uploadthing.com|https://uploadthing.com/dashboard||UPLOADTHING_TOKEN,UPLOADTHING_SECRET|dev
+okta|Okta|okta|okta.com|https://developer.okta.com/docs/|https://login.okta.com||OKTA_API_TOKEN,OKTA_CLIENT_TOKEN,OKTA_CLIENT_SECRET|dev
+workos|WorkOS|-|workos.com|https://workos.com/docs|https://dashboard.workos.com/api-keys|~sk_live_,~sk_test_|WORKOS_API_KEY,WORKOS_CLIENT_ID|dev
+stytch|Stytch|-|stytch.com|https://stytch.com/docs|https://stytch.com/dashboard/api-keys|secret-live-,secret-test-,project-live-,project-test-,public-token-|STYTCH_SECRET,STYTCH_PROJECT_ID|dev
+hcaptcha|hCaptcha|-|hcaptcha.com|https://docs.hcaptcha.com|https://dashboard.hcaptcha.com||HCAPTCHA_SECRET,HCAPTCHA_SECRET_KEY,HCAPTCHA_SITE_KEY|dev
+recaptcha|Google reCAPTCHA|-|google.com|https://developers.google.com/recaptcha|https://www.google.com/recaptcha/admin||RECAPTCHA_SECRET_KEY,RECAPTCHA_SITE_KEY|dev
+pagerduty|PagerDuty|pagerduty|pagerduty.com|https://developer.pagerduty.com|https://app.pagerduty.com||PAGERDUTY_API_KEY,PAGERDUTY_TOKEN|monitor
+rollbar|Rollbar|rollbar|rollbar.com|https://docs.rollbar.com|https://app.rollbar.com||ROLLBAR_ACCESS_TOKEN|monitor
+honeycomb|Honeycomb|-|honeycomb.io|https://docs.honeycomb.io|https://ui.honeycomb.io/account|hcaik_|HONEYCOMB_API_KEY|monitor
+axiom|Axiom|-|axiom.co|https://axiom.co/docs|https://app.axiom.co|xaat-,xapt-|AXIOM_TOKEN|monitor
+checkly|Checkly|-|checklyhq.com|https://www.checklyhq.com/docs/|https://app.checklyhq.com/settings/user/api-keys||CHECKLY_API_KEY|monitor
+healthchecks|Healthchecks.io|-|healthchecks.io|https://healthchecks.io/docs/|https://healthchecks.io/accounts/login/||HEALTHCHECKS_API_KEY,HC_API_KEY|monitor
+mixpanel|Mixpanel|mixpanel|mixpanel.com|https://docs.mixpanel.com|https://mixpanel.com/settings/project||MIXPANEL_TOKEN,MIXPANEL_API_SECRET|monitor
+amplitude|Amplitude|-|amplitude.com|https://amplitude.com/docs|https://app.amplitude.com||AMPLITUDE_API_KEY,AMPLITUDE_SECRET_KEY|monitor
+segment|Segment|-|segment.com|https://segment.com/docs/|https://app.segment.com||SEGMENT_WRITE_KEY|monitor
+plausible|Plausible|plausibleanalytics|plausible.io|https://plausible.io/docs|https://plausible.io/settings/api-keys||PLAUSIBLE_API_KEY|monitor
+umami|Umami|umami|umami.is|https://umami.is/docs|https://cloud.umami.is||UMAMI_API_KEY|monitor
+matomo|Matomo|matomo|matomo.org|https://developer.matomo.org|https://matomo.org/login/||MATOMO_TOKEN,MATOMO_TOKEN_AUTH|monitor
+googleanalytics|Google Analytics|googleanalytics|analytics.google.com|https://developers.google.com/analytics|https://analytics.google.com||GA_API_SECRET,GA_MEASUREMENT_ID,GOOGLE_ANALYTICS_ID|monitor
+homeassistant|Home Assistant|homeassistant|home-assistant.io|https://developers.home-assistant.io|https://my.home-assistant.io/redirect/profile/||HASS_TOKEN,HOME_ASSISTANT_TOKEN,HA_TOKEN,HASSIO_TOKEN|tools
+nextcloud|Nextcloud|nextcloud|nextcloud.com|https://docs.nextcloud.com|https://docs.nextcloud.com||NEXTCLOUD_PASSWORD,NEXTCLOUD_TOKEN|tools
+coda|Coda|coda|coda.io|https://coda.io/developers/apis/v1|https://coda.io/account||CODA_API_TOKEN,CODA_API_KEY|tools
+miro|Miro|miro|miro.com|https://developers.miro.com|https://miro.com/app/settings/user-profile/apps||MIRO_ACCESS_TOKEN|tools
+monday|monday.com|-|monday.com|https://developer.monday.com|https://auth.monday.com||MONDAY_API_KEY,MONDAY_API_TOKEN|tools
+canva|Canva|-|canva.com|https://www.canva.dev/docs/|https://www.canva.com/developers/|cnvca|CANVA_CLIENT_SECRET,CANVA_CLIENT_ID|tools
+here-maps|HERE Maps|here|here.com|https://www.here.com/docs/|https://platform.here.com||HERE_API_KEY|tools
+tomtom|TomTom|tomtom|tomtom.com|https://developer.tomtom.com|https://developer.tomtom.com/user/me/apps||TOMTOM_API_KEY|tools
+maptiler|MapTiler|maptiler|maptiler.com|https://docs.maptiler.com|https://cloud.maptiler.com/account/keys/||MAPTILER_API_KEY,MAPTILER_KEY|tools
+geoapify|Geoapify|-|geoapify.com|https://apidocs.geoapify.com|https://myprojects.geoapify.com||GEOAPIFY_API_KEY|tools
+locationiq|LocationIQ|-|locationiq.com|https://docs.locationiq.com|https://my.locationiq.com/dashboard||LOCATIONIQ_API_KEY,LOCATIONIQ_TOKEN|tools
+maxmind|MaxMind GeoIP|-|maxmind.com|https://dev.maxmind.com|https://www.maxmind.com/en/accounts/current/license-key||MAXMIND_LICENSE_KEY,MAXMIND_ACCOUNT_ID|tools
+ipinfo|IPinfo|-|ipinfo.io|https://ipinfo.io/developers|https://ipinfo.io/account/token||IPINFO_TOKEN,IPINFO_API_KEY|tools
+weatherapi|WeatherAPI.com|-|weatherapi.com|https://www.weatherapi.com/docs/|https://www.weatherapi.com/my/||WEATHERAPI_KEY,WEATHERAPI_API_KEY,WEATHER_API_KEY|tools
+tomorrowio|Tomorrow.io|-|tomorrow.io|https://docs.tomorrow.io|https://app.tomorrow.io/development/keys||TOMORROW_API_KEY,TOMORROWIO_API_KEY|tools
+pexels|Pexels|pexels|pexels.com|https://www.pexels.com/api/documentation/|https://www.pexels.com/api/||PEXELS_API_KEY|tools
+pixabay|Pixabay|pixabay|pixabay.com|https://pixabay.com/api/docs/|https://pixabay.com/api/docs/||PIXABAY_API_KEY|tools
+freepik|Freepik / Magnific|freepik|freepik.com|https://docs.freepik.com|https://www.freepik.com/developers/dashboard|~FPSX|FREEPIK_API_KEY|tools
+giphy|GIPHY|giphy|giphy.com|https://developers.giphy.com/docs/|https://developers.giphy.com/dashboard/||GIPHY_API_KEY|tools
+tmdb|TMDB|themoviedatabase|themoviedb.org|https://developer.themoviedb.org/docs|https://www.themoviedb.org/settings/api||TMDB_API_KEY,TMDB_ACCESS_TOKEN|tools
+imagekit|ImageKit|-|imagekit.io|https://imagekit.io/docs|https://imagekit.io/dashboard/developer/api-keys||IMAGEKIT_PRIVATE_KEY,IMAGEKIT_PUBLIC_KEY|tools
+mux|Mux|-|mux.com|https://www.mux.com/docs|https://dashboard.mux.com/settings/access-tokens||MUX_TOKEN_ID,MUX_TOKEN_SECRET|tools
+cloudconvert|CloudConvert|-|cloudconvert.com|https://cloudconvert.com/api/v2|https://cloudconvert.com/dashboard/api/v2/keys||CLOUDCONVERT_API_KEY|tools
+docusign|DocuSign|-|docusign.com|https://developers.docusign.com|https://apps.docusign.com/admin/apps-and-keys||DOCUSIGN_INTEGRATION_KEY,DOCUSIGN_SECRET_KEY|tools
+dhl|DHL|dhl|dhl.com|https://developer.dhl.com|https://developer.dhl.com/user/apps||DHL_API_KEY,DHL_API_SECRET|tools
+sendcloud|Sendcloud|-|sendcloud.com|https://sendcloud.dev|https://app.sendcloud.com/v2/settings/integrations||SENDCLOUD_PUBLIC_KEY,SENDCLOUD_SECRET_KEY|tools
+shippo|Shippo|-|goshippo.com|https://docs.goshippo.com|https://apps.goshippo.com/settings/api|shippo_live_,shippo_test_|SHIPPO_API_KEY,SHIPPO_API_TOKEN|tools
+easypost|EasyPost|-|easypost.com|https://docs.easypost.com|https://www.easypost.com/account/api-keys|EZAK,EZTK|EASYPOST_API_KEY|tools
 # ---------- E-Mail, Messaging & Marketing ----------
 brevo|Brevo|brevo|brevo.com|https://developers.brevo.com|https://app.brevo.com/settings/keys/api|xkeysib-,xsmtpsib-|BREVO_API_KEY,SENDINBLUE_API_KEY,BREVO_SMTP_KEY|mail
 resend|Resend|resend|resend.com|https://resend.com/docs|https://resend.com/api-keys|re_|RESEND_API_KEY|mail
 sendgrid|SendGrid|-|sendgrid.com|https://www.twilio.com/docs/sendgrid|https://app.sendgrid.com/settings/api_keys|SG.|SENDGRID_API_KEY|mail
-mailgun|Mailgun|mailgun|mailgun.com|https://documentation.mailgun.com|https://app.mailgun.com/settings/api_security|key-|MAILGUN_API_KEY|mail
+mailgun|Mailgun|mailgun|mailgun.com|https://documentation.mailgun.com|https://app.mailgun.com/settings/api_security|~key-|MAILGUN_API_KEY|mail
 postmark|Postmark|-|postmarkapp.com|https://postmarkapp.com/developer|https://account.postmarkapp.com/servers||POSTMARK_API_TOKEN,POSTMARK_SERVER_TOKEN|mail
 mailchimp|Mailchimp|mailchimp|mailchimp.com|https://mailchimp.com/developer|https://us1.admin.mailchimp.com/account/api||MAILCHIMP_API_KEY|mail
 mailjet|Mailjet|-|mailjet.com|https://dev.mailjet.com|https://app.mailjet.com/account/apikeys||MAILJET_API_KEY,MAILJET_SECRET_KEY|mail
 amazonses|Amazon SES|-|aws.amazon.com|https://docs.aws.amazon.com/ses|https://console.aws.amazon.com/ses||SES_SMTP_PASSWORD|mail
-loops|Loops|loops|loops.so|https://loops.so/docs|https://app.loops.so/settings?page=api||LOOPS_API_KEY|mail
+loops|Loops|loops|loops.so|https://loops.so/docs|https://app.loops.so/settings?page=api|loops_ak_|LOOPS_API_KEY|mail
 twilio|Twilio|-|twilio.com|https://www.twilio.com/docs|https://console.twilio.com|SK,AC|TWILIO_AUTH_TOKEN,TWILIO_ACCOUNT_SID,TWILIO_API_KEY,TWILIO_API_SECRET|mail
 vonage|Vonage|vonage|vonage.com|https://developer.vonage.com|https://dashboard.nexmo.com/settings||VONAGE_API_KEY,VONAGE_API_SECRET|mail
 messagebird|Bird (MessageBird)|-|bird.com|https://docs.bird.com|https://app.bird.com||MESSAGEBIRD_API_KEY,BIRD_API_KEY|mail
-slack|Slack|-|slack.com|https://api.slack.com|https://api.slack.com/apps|xoxb-,xoxp-,xapp-,xoxe-|SLACK_BOT_TOKEN,SLACK_TOKEN,SLACK_APP_TOKEN,SLACK_WEBHOOK_URL|mail
-discord|Discord|discord|discord.com|https://discord.com/developers/docs|https://discord.com/developers/applications||DISCORD_TOKEN,DISCORD_BOT_TOKEN|mail
+slack|Slack|-|slack.com|https://api.slack.com|https://api.slack.com/apps|xoxb-,xoxp-,xapp-,xoxe-,xoxa-,xoxr-,xoxs-,https://hooks.slack.com/|SLACK_BOT_TOKEN,SLACK_TOKEN,SLACK_APP_TOKEN,SLACK_WEBHOOK_URL,SLACK_SIGNING_SECRET|mail
+discord|Discord|discord|discord.com|https://discord.com/developers/docs|https://discord.com/developers/applications|https://discord.com/api/webhooks/,https://discordapp.com/api/webhooks/|DISCORD_TOKEN,DISCORD_BOT_TOKEN,DISCORD_WEBHOOK_URL,DISCORD_CLIENT_SECRET|mail
 telegram|Telegram Bot|telegram|telegram.org|https://core.telegram.org/bots/api|https://t.me/BotFather||TELEGRAM_BOT_TOKEN,TELEGRAM_TOKEN|mail
 whatsapp|WhatsApp Business|whatsapp|developers.facebook.com|https://developers.facebook.com/docs/whatsapp|https://developers.facebook.com/apps|EAA|WHATSAPP_TOKEN,WHATSAPP_ACCESS_TOKEN|mail
-meta|Meta (Facebook/Instagram)|meta|developers.facebook.com|https://developers.facebook.com/docs|https://developers.facebook.com/apps|~EAA|META_ACCESS_TOKEN,FACEBOOK_ACCESS_TOKEN,INSTAGRAM_ACCESS_TOKEN|mail
+meta|Meta (Facebook/Instagram)|meta|developers.facebook.com|https://developers.facebook.com/docs|https://developers.facebook.com/apps|~EAA,IGAA,IGQV|META_ACCESS_TOKEN,FACEBOOK_ACCESS_TOKEN,INSTAGRAM_ACCESS_TOKEN|mail
 xtwitter|X (Twitter) API|x|developer.x.com|https://docs.x.com|https://developer.x.com/en/portal/dashboard||TWITTER_API_KEY,TWITTER_BEARER_TOKEN,X_API_KEY|mail
-linkedin|LinkedIn API|-|linkedin.com|https://learn.microsoft.com/linkedin|https://www.linkedin.com/developers/apps||LINKEDIN_CLIENT_SECRET|mail
-youtube|YouTube Data API|youtube|developers.google.com|https://developers.google.com/youtube/v3|https://console.cloud.google.com/apis/credentials||YOUTUBE_API_KEY|mail
+linkedin|LinkedIn API|-|linkedin.com|https://learn.microsoft.com/linkedin|https://www.linkedin.com/developers/apps|WPL_AP1.|LINKEDIN_CLIENT_SECRET,LINKEDIN_ACCESS_TOKEN|mail
+youtube|YouTube Data API|youtube|developers.google.com|https://developers.google.com/youtube/v3|https://console.cloud.google.com/apis/credentials|~AIza|YOUTUBE_API_KEY|mail
 spotify|Spotify|spotify|developer.spotify.com|https://developer.spotify.com/documentation/web-api|https://developer.spotify.com/dashboard||SPOTIFY_CLIENT_ID,SPOTIFY_CLIENT_SECRET|mail
 hubspot|HubSpot|hubspot|hubspot.com|https://developers.hubspot.com/docs|https://app.hubspot.com/private-apps|pat-na1-,pat-eu1-|HUBSPOT_ACCESS_TOKEN,HUBSPOT_API_KEY|mail
 intercom|Intercom|intercom|intercom.com|https://developers.intercom.com|https://app.intercom.com/a/apps/_/developer-hub||INTERCOM_ACCESS_TOKEN|mail
@@ -194,26 +395,70 @@ calcom|Cal.com|caldotcom|cal.com|https://cal.com/docs/api-reference|https://app.
 calendly|Calendly|calendly|calendly.com|https://developer.calendly.com|https://calendly.com/integrations/api_webhooks||CALENDLY_API_KEY,CALENDLY_TOKEN|tools
 typeform|Typeform|typeform|typeform.com|https://www.typeform.com/developers|https://admin.typeform.com/user/tokens|tfp_|TYPEFORM_TOKEN|tools
 tally|Tally|-|tally.so|https://developers.tally.so|https://tally.so/settings/api-keys|tly-|TALLY_API_KEY|tools
-zapier|Zapier|zapier|zapier.com|https://docs.zapier.com|https://zapier.com/app/settings||ZAPIER_API_KEY|tools
+zapier|Zapier|zapier|zapier.com|https://docs.zapier.com|https://zapier.com/app/settings|https://hooks.zapier.com/|ZAPIER_API_KEY|tools
 make|Make|make|make.com|https://developers.make.com|https://www.make.com/en/login||MAKE_API_TOKEN|tools
-n8n|n8n|n8n|n8n.io|https://docs.n8n.io/api|https://app.n8n.cloud||N8N_API_KEY|tools
+n8n|n8n|n8n|n8n.io|https://docs.n8n.io/api|https://app.n8n.cloud|n8n_api_|N8N_API_KEY|tools
 webflow|Webflow|webflow|webflow.com|https://developers.webflow.com|https://webflow.com/dashboard/account/integrations||WEBFLOW_API_TOKEN|tools
 wordpress|WordPress|wordpress|wordpress.org|https://developer.wordpress.org/rest-api|https://wordpress.org||WP_APPLICATION_PASSWORD,WORDPRESS_API_KEY|tools
 shopify|Shopify|shopify|shopify.com|https://shopify.dev/docs|https://admin.shopify.com|shpat_,shpss_,shpca_,shppa_|SHOPIFY_ACCESS_TOKEN,SHOPIFY_API_KEY,SHOPIFY_API_SECRET|pay
-woocommerce|WooCommerce|woocommerce|woocommerce.com|https://woocommerce.github.io/woocommerce-rest-api-docs|https://woocommerce.com|ck_,cs_|WOOCOMMERCE_CONSUMER_KEY,WOOCOMMERCE_CONSUMER_SECRET|pay
+woocommerce|WooCommerce|woocommerce|woocommerce.com|https://woocommerce.github.io/woocommerce-rest-api-docs|https://woocommerce.com|~ck_,~cs_|WOOCOMMERCE_CONSUMER_KEY,WOOCOMMERCE_CONSUMER_SECRET|pay
 contentful|Contentful|contentful|contentful.com|https://www.contentful.com/developers/docs|https://app.contentful.com/account/profile/cma_tokens|CFPAT-|CONTENTFUL_ACCESS_TOKEN,CONTENTFUL_MANAGEMENT_TOKEN|tools
 sanity|Sanity|sanity|sanity.io|https://www.sanity.io/docs|https://www.sanity.io/manage|sk|SANITY_API_TOKEN,SANITY_TOKEN|tools
 dropbox|Dropbox|dropbox|dropbox.com|https://www.dropbox.com/developers/documentation|https://www.dropbox.com/developers/apps|sl.|DROPBOX_ACCESS_TOKEN,DROPBOX_TOKEN|tools
-googledrive|Google Workspace|google|workspace.google.com|https://developers.google.com/workspace|https://console.cloud.google.com/apis/credentials||GOOGLE_CLIENT_SECRET,GOOGLE_CLIENT_ID|tools
-microsoft365|Microsoft 365 / Graph|-|developer.microsoft.com|https://learn.microsoft.com/graph|https://entra.microsoft.com||MS_GRAPH_CLIENT_SECRET,AZURE_AD_CLIENT_SECRET|tools
+googledrive|Google Workspace|google|workspace.google.com|https://developers.google.com/workspace|https://console.cloud.google.com/apis/credentials|GOCSPX-,ya29.,1//0|GOOGLE_CLIENT_SECRET,GOOGLE_CLIENT_ID|tools
+microsoft365|Microsoft 365 / Graph|-|developer.microsoft.com|https://learn.microsoft.com/graph|https://entra.microsoft.com||MS_GRAPH_CLIENT_SECRET,AZURE_AD_CLIENT_SECRET,TEAMS_WEBHOOK_URL|tools
 deepl|DeepL|deepl|deepl.com|https://developers.deepl.com/docs|https://www.deepl.com/your-account/keys||DEEPL_API_KEY,DEEPL_AUTH_KEY|ai
+mailersend|MailerSend|-|mailersend.com|https://developers.mailersend.com|https://app.mailersend.com/api-tokens|mlsn.|MAILERSEND_API_KEY,MAILERSEND_API_TOKEN|mail
+mailerlite|MailerLite|-|mailerlite.com|https://developers.mailerlite.com|https://dashboard.mailerlite.com/integrations/api||MAILERLITE_API_KEY|mail
+mailtrap|Mailtrap|mailtrap|mailtrap.io|https://docs.mailtrap.io|https://mailtrap.io/api-tokens||MAILTRAP_API_TOKEN,MAILTRAP_TOKEN|mail
+smtp2go|SMTP2GO|-|smtp2go.com|https://developers.smtp2go.com|https://app.smtp2go.com/sending/apikeys/||SMTP2GO_API_KEY|mail
+sparkpost|SparkPost|sparkpost|sparkpost.com|https://developers.sparkpost.com|https://app.sparkpost.com/account/api-keys||SPARKPOST_API_KEY|mail
+klaviyo|Klaviyo|-|klaviyo.com|https://developers.klaviyo.com|https://www.klaviyo.com/settings/account/api-keys|~pk_|KLAVIYO_API_KEY,KLAVIYO_PRIVATE_API_KEY|mail
+activecampaign|ActiveCampaign|-|activecampaign.com|https://developers.activecampaign.com|https://www.activecampaign.com/login||ACTIVECAMPAIGN_API_KEY|mail
+kit|Kit (ConvertKit)|kit|kit.com|https://developers.kit.com|https://app.kit.com/account_settings/developer_settings|kit_|KIT_API_KEY,CONVERTKIT_API_KEY,CONVERTKIT_API_SECRET|mail
+beehiiv|beehiiv|-|beehiiv.com|https://developers.beehiiv.com|https://app.beehiiv.com/settings/workspace/api||BEEHIIV_API_KEY|mail
+cleverreach|CleverReach|-|cleverreach.com|https://rest.cleverreach.com/howto/|https://eu.cleverreach.com/admin/login.php||CLEVERREACH_CLIENT_ID,CLEVERREACH_CLIENT_SECRET|mail
+rapidmail|rapidmail|-|rapidmail.de|https://developer.rapidmail.wiki|https://my.rapidmail.de||RAPIDMAIL_API_USER,RAPIDMAIL_API_PASSWORD|mail
+onesignal|OneSignal|-|onesignal.com|https://documentation.onesignal.com|https://dashboard.onesignal.com|os_v2_|ONESIGNAL_API_KEY,ONESIGNAL_REST_API_KEY,ONESIGNAL_APP_ID|mail
+customerio|Customer.io|-|customer.io|https://docs.customer.io|https://fly.customer.io/settings/api_credentials||CUSTOMERIO_API_KEY,CUSTOMERIO_SITE_ID|mail
+telnyx|Telnyx|-|telnyx.com|https://developers.telnyx.com|https://portal.telnyx.com||TELNYX_API_KEY|mail
+plivo|Plivo|-|plivo.com|https://www.plivo.com/docs/|https://cx.plivo.com||PLIVO_AUTH_ID,PLIVO_AUTH_TOKEN|mail
+sinch|Sinch|-|sinch.com|https://developers.sinch.com|https://dashboard.sinch.com||SINCH_API_TOKEN,SINCH_KEY_SECRET|mail
+sipgate|sipgate|-|sipgate.de|https://developer.sipgate.io|https://app.sipgate.com||SIPGATE_TOKEN,SIPGATE_TOKEN_ID|mail
+seven|seven.io (SMS)|-|seven.io|https://docs.seven.io|https://app.seven.io/developer||SEVEN_API_KEY|mail
+reddit|Reddit|reddit|reddit.com|https://www.reddit.com/dev/api/|https://www.reddit.com/prefs/apps||REDDIT_CLIENT_ID,REDDIT_CLIENT_SECRET|mail
+tiktok|TikTok|tiktok|tiktok.com|https://developers.tiktok.com/doc|https://developers.tiktok.com/apps/||TIKTOK_CLIENT_KEY,TIKTOK_CLIENT_SECRET,TIKTOK_ACCESS_TOKEN|mail
+pinterest|Pinterest|pinterest|pinterest.com|https://developers.pinterest.com/docs/|https://developers.pinterest.com/apps/|pina_|PINTEREST_ACCESS_TOKEN|mail
+twitch|Twitch|twitch|twitch.tv|https://dev.twitch.tv/docs/|https://dev.twitch.tv/console/apps||TWITCH_CLIENT_ID,TWITCH_CLIENT_SECRET|mail
+vimeo|Vimeo|vimeo|vimeo.com|https://developer.vimeo.com|https://developer.vimeo.com/apps||VIMEO_ACCESS_TOKEN|mail
+bluesky|Bluesky|bluesky|bsky.app|https://docs.bsky.app|https://bsky.app/settings/app-passwords||BLUESKY_APP_PASSWORD,BSKY_APP_PASSWORD,BLUESKY_PASSWORD|mail
+mastodon|Mastodon|mastodon|joinmastodon.org|https://docs.joinmastodon.org|https://mastodon.social/settings/applications||MASTODON_ACCESS_TOKEN|mail
+pipedrive|Pipedrive|-|pipedrive.com|https://developers.pipedrive.com|https://app.pipedrive.com/settings/api||PIPEDRIVE_API_TOKEN,PIPEDRIVE_API_KEY|tools
+salesforce|Salesforce|-|salesforce.com|https://developer.salesforce.com/docs|https://login.salesforce.com|3MVG9|SALESFORCE_CLIENT_ID,SALESFORCE_CLIENT_SECRET,SALESFORCE_SECURITY_TOKEN|tools
+zoho|Zoho|zoho|zoho.com|https://www.zoho.com/developer/|https://api-console.zoho.com||ZOHO_CLIENT_ID,ZOHO_CLIENT_SECRET,ZOHO_REFRESH_TOKEN|tools
+attio|Attio|-|attio.com|https://docs.attio.com|https://app.attio.com||ATTIO_API_KEY,ATTIO_ACCESS_TOKEN|tools
+freshdesk|Freshdesk|-|freshdesk.com|https://developers.freshdesk.com/api/|https://support.freshdesk.com||FRESHDESK_API_KEY|tools
+ghost|Ghost|ghost|ghost.org|https://docs.ghost.org|https://account.ghost.org||GHOST_ADMIN_API_KEY,GHOST_CONTENT_API_KEY|tools
+strapi|Strapi|strapi|strapi.io|https://docs.strapi.io|https://cloud.strapi.io||STRAPI_API_TOKEN,STRAPI_TOKEN|tools
+storyblok|Storyblok|storyblok|storyblok.com|https://www.storyblok.com/docs|https://app.storyblok.com||STORYBLOK_TOKEN,STORYBLOK_API_KEY|tools
+directus|Directus|directus|directus.io|https://directus.io/docs|https://directus.cloud||DIRECTUS_TOKEN,DIRECTUS_SECRET|tools
+prismic|Prismic|prismic|prismic.io|https://prismic.io/docs|https://prismic.io/dashboard||PRISMIC_ACCESS_TOKEN|tools
+wix|Wix|wix|wix.com|https://dev.wix.com/docs|https://manage.wix.com/account/api-keys|IST.eyJ|WIX_API_KEY|tools
+squarespace|Squarespace|squarespace|squarespace.com|https://developers.squarespace.com|https://account.squarespace.com||SQUARESPACE_API_KEY|tools
 # ---------- Identität & Recht (DE) ----------
 nulegal|nu:legal|-|recht.nulegal.eu|https://recht.nulegal.eu|https://recht.nulegal.eu||NULEGAL_API_KEY|tools
-lawve|Lawve|-|lawve.com|https://lawve.com|https://lawve.com||LAWVE_API_KEY|tools
+lawve|Lawve|-|lawve.ai|https://lawve.ai|https://lawve.ai||LAWVE_API_KEY|tools
 porkbun-mcp|Porkbun MCP|porkbun|porkbun.com|https://porkbun.com/api/json/v3/documentation|https://porkbun.com/account/api||PORKBUN_MCP_KEY|cloud
 cannaleo|Cannaleo|-|cannaleo.de|https://cannaleo.de|https://cannaleo.de||CANNALEO_API_KEY|health
 gematik|gematik / TI|-|gematik.de|https://fachportal.gematik.de|https://fachportal.gematik.de||GEMATIK_API_KEY|health
 doctolib|Doctolib|-|doctolib.de|https://www.doctolib.de|https://pro.doctolib.de||DOCTOLIB_API_KEY|health
+ncbi|PubMed / NCBI|pubmed|ncbi.nlm.nih.gov|https://www.ncbi.nlm.nih.gov/books/NBK25497/|https://account.ncbi.nlm.nih.gov/settings/||NCBI_API_KEY,PUBMED_API_KEY|health
+openfda|openFDA|-|open.fda.gov|https://open.fda.gov/apis/|https://open.fda.gov/apis/authentication/||OPENFDA_API_KEY,FDA_API_KEY|health
+withings|Withings|-|withings.com|https://developer.withings.com|https://developer.withings.com/dashboard/||WITHINGS_CLIENT_ID,WITHINGS_CLIENT_SECRET|health
+oura|Oura|-|ouraring.com|https://cloud.ouraring.com/docs|https://cloud.ouraring.com/personal-access-tokens||OURA_API_KEY,OURA_ACCESS_TOKEN,OURA_TOKEN|health
+fitbit|Fitbit|fitbit|fitbit.com|https://dev.fitbit.com|https://dev.fitbit.com/apps||FITBIT_CLIENT_ID,FITBIT_CLIENT_SECRET|health
+garmin|Garmin|garmin|garmin.com|https://developer.garmin.com|https://developer.garmin.com||GARMIN_CONSUMER_KEY,GARMIN_CONSUMER_SECRET|health
+strava|Strava|strava|strava.com|https://developers.strava.com|https://www.strava.com/settings/api||STRAVA_CLIENT_ID,STRAVA_CLIENT_SECRET|health
 # ---------- Buchhaltung ----------
 lexware|Lexware Office (lexoffice)|-|lexware.de|https://developers.lexware.io/docs|https://app.lexware.de/addons/public-api||LEXOFFICE_API_KEY,LEXWARE_API_KEY|accounting
 sevdesk|sevDesk|-|sevdesk.de|https://api.sevdesk.de|https://my.sevdesk.de/admin/userManagement||SEVDESK_API_KEY,SEVDESK_TOKEN|accounting

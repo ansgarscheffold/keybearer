@@ -35,6 +35,14 @@ import Testing
         #expect(v.map(\.name) == ["OPENAI_API_KEY", "OPENAI_KEY", "Groq", "GITHUB_TOKEN"])
     }
 
+    @Test func freeTextKeysContainingSeparators() {
+        let telegram = "123456789:" + String(repeating: "a", count: 35)
+        let url = "postgres://user:pass@db.example.com/app?sslmode=require"
+        let v = EnvImporter.parseFreeText("\(telegram)\nMein Bot \(telegram)\nTELEGRAM_TOKEN=\(telegram)\n\(url)")
+        #expect(v.map(\.value) == [telegram, telegram, telegram, url])
+        #expect(v.map(\.name) == ["TELEGRAM_BOT_TOKEN", "MEIN_BOT", "TELEGRAM_TOKEN", "POSTGRES_URL"])
+    }
+
     @Test func freeTextBareBase64Key() {
         let key = "dGhpc2lzYXNlY3JldGtleTEyMzQ1Njc4OTA=="
         #expect(EnvImporter.parseFreeText(key).map(\.value) == [key])
@@ -117,6 +125,69 @@ import Testing
         #expect(ServiceCatalog.identify(secret: "abcdefghijk", envName: "MY_OPENAI_KEY").service?.id == "openai")
         #expect(ServiceCatalog.detect(envName: "OPENAIRE_KEY") == nil)
     }
+
+    /// Samples are assembled from repeated characters, so that no secret scanner mistakes them for real keys.
+    private static let hex32 = String(repeating: "0a", count: 16)
+    private static let uuid = "0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a"
+    private static func a(_ n: Int) -> String { String(repeating: "a", count: n) }
+    private static func A(_ n: Int) -> String { String(repeating: "B", count: n) }
+
+    @Test(arguments: [
+        ("telegram", "123456789:" + a(35)), ("deepl", uuid + ":fx"), ("mailchimp", hex32 + "-us12"),
+        ("elevenlabs", "sk_" + hex32 + "0a0a0a0a0a0a0a0a"), ("fal", uuid + ":" + hex32), ("firecrawl", "fc-" + hex32),
+        ("openai", "sk-" + a(20) + "T3BlbkFJ" + a(20)), ("mollie", "live_" + a(30)), ("gocardless", "live_" + a(40)),
+        ("alpaca", "PK" + A(18)), ("aws", "AKIA" + A(16)), ("neon", "postgresql://u:p@ep-x.eu.aws.neon.tech/db?sslmode=require"),
+        ("postgres", "postgres://u:p@localhost:5432/db"), ("upstash", "rediss://default:p@x.upstash.io:6379"),
+        ("supabase", "eyJ" + a(20) + ".eyJpc3MiOiJzdXBhYmFzZS" + a(20) + "." + a(20)), ("terraform", a(14) + ".atlasv1." + a(64)),
+        ("clickup", "pk_12345_" + A(32)), ("klaviyo", "pk_" + hex32 + "0a"), ("stripe", "pk_live_" + a(30)),
+        ("woocommerce", "ck_" + hex32 + "0a0a0a0a"), ("mailgun", "key-" + hex32), ("twilio", "AC" + hex32),
+        ("ngrok", "2" + a(26) + "_" + a(21)), ("ghost", "0a0a0a0a0a0a0a0a0a0a0a0a:" + hex32 + hex32), ("gemini", "AQ." + a(40)),
+        ("wordpress", "abcd EFGH 1234 abcd EFGH 1234"), ("asana", "2/1234567890123/1234567890123:" + hex32),
+        ("sentry", "https://" + hex32 + "@o1.ingest.de.sentry.io/42"), ("mailersend", "mlsn." + a(40)), ("trello", "ATTA" + a(40)),
+        ("slack", "https://hooks.slack.com/services/T0/B0/" + a(24)), ("cloudflare", "cfut_" + a(40)), ("vercel", "vcp_" + a(40)),
+    ] as [(String, String)])
+    func typicalKeyFormats(_ service: String, _ key: String) {
+        #expect(ServiceCatalog.detect(secret: key)?.id == service)
+    }
+
+    @Test func keyFormatsAreValid() throws {
+        for f in ServiceCatalog.keyFormats {
+            #expect(ServiceCatalog.service(f.service) != nil, "\(f.service)")
+            #expect(throws: Never.self) { try NSRegularExpression(pattern: f.pattern) }
+        }
+    }
+
+    @Test(arguments: ["redis://localhost:6379", "https://example.com/hook", "pk_something", "standard_plan", Self.hex32, Self.uuid])
+    func ambiguousValuesStayUnassigned(_ value: String) { #expect(ServiceCatalog.detect(secret: value) == nil) }
+
+    @Test func variableNameDecidesSharedFormats() {
+        func id(_ secret: String, _ env: String?) -> String? { ServiceCatalog.identify(secret: secret, envName: env).service?.id }
+        let google = "AIza" + Self.a(35)
+        #expect(id(google, nil) == "gcp")
+        #expect(id(google, "GEMINI_API_KEY") == "gemini")
+        #expect(id(google, "GOOGLE_MAPS_API_KEY") == "googlemaps")
+        #expect(id("sk_test_" + Self.a(30), "CLERK_SECRET_KEY") == "clerk")
+        #expect(id("sk_test_" + Self.a(30), "STRIPE_SECRET_KEY") == "stripe")
+        #expect(id("sk-ant-api03-" + Self.a(30), "OPENAI_API_KEY") == "anthropic", "a longer, more specific prefix wins")
+    }
+
+    @Test func servicesAreFoundForOlderEntries() {
+        func id(title: String = "Key", subtitle: String = "", env: String = "", value: String = "abcdefghijkl", service: String? = nil) -> String? {
+            var e = Entry.new(.apiKey); e.title = title; e.subtitle = subtitle; e.envName = env; e.serviceID = service
+            e.fields[0].value = value
+            return e.withInferredService.serviceID
+        }
+        #expect(id(subtitle: "Kimi") == "moonshot")
+        #expect(id(subtitle: "polar") == "polar")
+        #expect(id(title: "Google Gemini – Privat") == "gemini")
+        #expect(id(title: "OpenAI 2") == "openai")
+        #expect(id(env: "HEYGEN_API_KEY") == "heygen")
+        #expect(id(value: "mlsn." + Self.a(40)) == "mailersend")
+        #expect(id(title: "Mein Backup") == nil)
+        #expect(id(title: "OpenAI", service: "azure-openai") == "azure-openai", "an existing choice is kept")
+        #expect(Entry.new(.server).withInferredService.serviceID == nil)
+    }
+
     @Test func idsAreUniqueAndLinksValid() {
         #expect(Set(ServiceCatalog.all.map(\.id)).count == ServiceCatalog.all.count)
         for s in ServiceCatalog.all { #expect(s.docsURL?.scheme == "https", "\(s.id)") }

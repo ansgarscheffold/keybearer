@@ -146,6 +146,9 @@ enum EnvImporter {
             }
             // "abc123==" is a bare base64 key, not a variable with the value "=".
             if let s = sep, line[s...].allSatisfy({ $0 == "=" }) { sep = nil }
+            // Keys that contain ":" or "=" themselves (Telegram, DeepL, postgres://user:pass@…), with or without a label.
+            if sep != nil, let last = line.split(separator: " ").last,
+               ServiceCatalog.matchFormat(unquote(String(last))) != nil { sep = nil }
             if let sep, line.distance(from: line.startIndex, to: sep) <= 60,
                !line[..<sep].trimmingCharacters(in: .whitespaces).isEmpty {
                 name = line[..<sep].trimmingCharacters(in: .whitespaces)
